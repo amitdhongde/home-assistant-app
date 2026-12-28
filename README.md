@@ -214,6 +214,10 @@ Laravel's Vite integration uses `ASSET_URL` to prefix built asset URLs. See the 
 
 Do not commit the server's `.env` file, application key, database, tokens, or provider credentials.
 
+## Project TODOs
+
+See [TODO.md](TODO.md) for intentionally deferred work. In particular, the dashboard GET route is deliberately scheduled for the authentication-middleware milestone; its current absence is not a defect.
+
 ## Development principles
 
 - Keep provider, canonical-core, destination, and runtime responsibilities separate.
