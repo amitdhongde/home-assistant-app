@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "0.1.0",
+  "deviceId": "tank_parking_drinking",
+  "availability": "ONLINE",
+  "updatedAt": "2026-12-28T10:30:00Z",
+  "measurements": [
+    {
+      "schemaVersion": "0.1.0",
+      "capabilityId": "water.level_percentage",
+      "value": 75.0,
+      "unit": "%",
+      "quality": "VALID",
+      "observedAt": "2026-12-28T10:29:58Z",
+      "receivedAt": "2026-12-28T10:29:59Z",
+      "source": {
+        "providerId": "mqtt",
+        "externalId": "home/tanks/parking_drinking/state",
+        "eventId": "example-event-001"
+      }
+    },
+    {
+      "schemaVersion": "0.1.0",
+      "capabilityId": "water.volume",
+      "value": 235.62,
+      "unit": "L",
+      "quality": "VALID",
+      "observedAt": "2026-12-28T10:29:58Z",
+      "receivedAt": "2026-12-28T10:29:59Z",
+      "source": {
+        "providerId": "mqtt",
+        "externalId": "home/tanks/parking_drinking/state",
+        "eventId": "example-event-001"
+      }
+    }
+  ]
+}
