@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Integrations\\Providers\\HomeAssistantProvider;
+use App\Integrations\Providers\HomeAssistantProvider;
 
 final class HomeAssistantService
 {
