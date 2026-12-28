@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:home-integration:schema:capability:0.1.0",
+  "title": "Canonical Capability",
+  "description": "A provider-independent device capability and its optional destination projection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "category", "valueType", "access", "description", "googleCloudToCloud"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9_]*)+$",
+      "maxLength": 120
+    },
+    "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "valueType": {
+      "type": "string",
+      "enum": ["number", "integer", "string", "boolean", "availability", "object"]
+    },
+    "unit": { "type": ["string", "null"], "maxLength": 40 },
+    "minimum": { "type": "number" },
+    "maximum": { "type": "number" },
+    "access": { "type": "string", "enum": ["read_only", "read_write"] },
+    "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "googleCloudToCloud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "mapping", "notes"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["supported_mapping", "requires_review", "internal_only", "unsupported"]
+        },
+        "mapping": { "type": ["string", "null"], "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 1000 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "valueType": { "const": "number" } }, "required": ["valueType"] },
+      "then": {
+        "properties": {
+          "minimum": { "type": "number" },
+          "maximum": { "type": "number" }
+        }
+      }
+    }
+  ]
+}
