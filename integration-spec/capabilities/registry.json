@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "0.1.0",
+  "googleMappingStatuses": [
+    "supported_mapping",
+    "requires_review",
+    "internal_only",
+    "unsupported"
+  ],
+  "capabilities": [
+    {
+      "id": "device.availability",
+      "category": "device",
+      "valueType": "availability",
+      "access": "read_only",
+      "description": "Reachability of the logical device or provider-backed device.",
+      "googleCloudToCloud": {
+        "status": "supported_mapping",
+        "mapping": "device online state",
+        "notes": "Map to Google's online state where the selected Google device type and response contract support it."
+      }
+    },
+    {
+      "id": "water.level_percentage",
+      "category": "water",
+      "valueType": "number",
+      "unit": "%",
+      "minimum": 0,
+      "maximum": 100,
+      "access": "read_only",
+      "description": "Measured water level as a percentage of configured usable tank capacity.",
+      "googleCloudToCloud": {
+        "status": "internal_only",
+        "mapping": null,
+        "notes": "Do not map to an unrelated Google trait. The generic sensor model does not define an arbitrary numeric tank-level measurement."
+      }
+    },
+    {
+      "id": "water.volume",
+      "category": "water",
+      "valueType": "number",
+      "unit": "L",
+      "minimum": 0,
+      "access": "read_only",
+      "description": "Calculated water volume in litres.",
+      "googleCloudToCloud": {
+        "status": "internal_only",
+        "mapping": null,
+        "notes": "Retain for the portal and other consumers. No generic Google Home Cloud-to-cloud trait is declared for arbitrary tank volume."
+      }
+    },
+    {
+      "id": "water.capacity",
+      "category": "water",
+      "valueType": "number",
+      "unit": "L",
+      "minimum": 0,
+      "access": "read_only",
+      "description": "Configured usable water capacity of the tank.",
+      "googleCloudToCloud": {
+        "status": "internal_only",
+        "mapping": null,
+        "notes": "Configuration metadata; not exposed as a Google state trait."
+      }
+    },
+    {
+      "id": "water.low_level",
+      "category": "water",
+      "valueType": "boolean",
+      "access": "read_only",
+      "description": "Derived indication that the configured low-water threshold has been crossed.",
+      "googleCloudToCloud": {
+        "status": "requires_review",
+        "mapping": null,
+        "notes": "Do not map to a water-leak trait. Evaluate notification/event approaches separately and only use a semantically correct Google-supported feature."
+      }
+    }
+  ]
+}
