@@ -3,6 +3,7 @@
     'title' => 'Your space,',
     'highlight' => 'intelligently connected.',
     'description' => 'Monitor, manage and automate the devices and systems that make your home or facility work for you.',
+    'variant' => 'default',
 ])
 
 <section class="auth-showcase {{ ($variant ?? 'default') === 'login' ? 'auth-showcase--login' : '' }}">
