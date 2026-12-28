@@ -5,7 +5,7 @@
 @section('content')
 <main class="auth-shell">
     <x-auth.showcase
-        eyebrow="Account security"
+        eyebrow=""
         title="A fresh start,"
         highlight="securely connected."
         description="Choose a strong password to keep access to your home, devices and connected services protected."
@@ -25,7 +25,8 @@
                 <p>Choose a new password for your Home Hub account. Use a strong password you don't use elsewhere.</p>
             </header>
 
-            <form class="auth-form" data-preview-form>
+            <form class="auth-form" method="POST" action="{{ route('auth.password.reset.action') }}">
+                @csrf
                 <div class="auth-field">
                     <label for="reset-email">Email address</label>
                     <div class="auth-input-wrap">
@@ -57,7 +58,8 @@
                     Use at least 12 characters with a mix of letters, numbers and symbols.
                 </div>
 
-                <button class="auth-submit" type="submit" disabled aria-disabled="true">Reset Password <span>→</span></button>
+                <button class="auth-submit"
+                    type="submit">Reset Password <span>→</span></button>
             </form>
 
             <p class="auth-preview-note" role="note">

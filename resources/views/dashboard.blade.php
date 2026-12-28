@@ -7,7 +7,7 @@
     <div class="sidebar-backdrop" data-sidebar-backdrop></div>
 
     <aside class="sidebar" data-sidebar aria-label="Main navigation">
-        <a class="brand" href="{{ route('dashboard') }}" aria-label="Home Assistant Home Hub">
+        <a class="brand" href="{{ route('home') }}" aria-label="Home Assistant Home Hub">
             <span class="brand__mark" aria-hidden="true">
                 <svg viewBox="0 0 40 40" role="img">
                     <path d="M4 18.2 20 5l16 13.2v16.1H24.8V23.4h-9.6v10.9H4z" fill="currentColor"/>
@@ -21,7 +21,7 @@
         </a>
 
         <nav class="sidebar-nav" aria-label="Dashboard sections">
-            <a class="sidebar-link is-active" href="{{ route('dashboard') }}" aria-current="page">
+            <a class="sidebar-link is-active" href="#" aria-current="page">
                 <span class="sidebar-link__icon" aria-hidden="true">▦</span>
                 <span>Dashboard</span>
             </a>

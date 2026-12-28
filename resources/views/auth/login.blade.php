@@ -34,7 +34,8 @@
 
             <div class="auth-divider auth-divider--login"><span>or</span></div>
 
-            <form class="auth-form auth-form--login" data-preview-form>
+            <form class="auth-form auth-form--login" method="POST" action="{{ route('login.action') }}">
+                @csrf
                 <div class="auth-field">
                     <label for="login-email">Email Address</label>
                     <div class="auth-input-wrap">
@@ -62,7 +63,8 @@
                     <a href="{{ route('auth.password.request') }}">Forgot password?</a>
                 </div>
 
-                <button class="auth-submit auth-submit--login" type="button" aria-disabled="true" data-preview-action>Sign In</button>
+                <button class="auth-submit auth-submit--login"
+                    type="submit">Sign In</button>
             </form>
 
             <footer class="auth-panel__footer auth-panel__footer--login">

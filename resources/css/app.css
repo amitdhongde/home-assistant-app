@@ -2268,20 +2268,20 @@ a:focus-visible {
     margin: clamp(12px, 1.6vw, 24px) auto 0;
 }
 
-.auth-showcase--login .auth-feature-rail {
+.auth-showcase .auth-feature-rail {
     margin-top: clamp(8px, 1.2vw, 17px);
     border-top-color: rgba(92, 174, 224, .2);
     border-bottom-color: transparent;
     background: transparent;
 }
 
-.auth-showcase--login .auth-feature {
+.auth-showcase .auth-feature {
     min-height: 88px;
     gap: 7px;
     padding: 7px 3px;
 }
 
-.auth-showcase--login .auth-feature svg {
+.auth-showcase .auth-feature svg {
     width: 32px;
     height: 32px;
     color: #27c5f5;

@@ -1,4 +1,4 @@
-<a class="auth-brand" href="{{ route('dashboard') }}" aria-label="Home Assistant Home Hub">
+<a class="auth-brand" href="{{ route('home') }}" aria-label="Home Assistant Home Hub">
     <span class="auth-brand__mark" aria-hidden="true">
         <svg viewBox="0 0 40 40">
             <path d="M4 18.2 20 5l16 13.2v16.1H24.8V23.4h-9.6v10.9H4z" fill="currentColor"/>

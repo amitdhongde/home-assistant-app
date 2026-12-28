@@ -283,7 +283,7 @@
                 </p>
             </div>
 
-            <div class="hero-icon">⌂</div>
+            <a href="{{ route('login') }}" class="hero-icon">⌂</a>
         </section>
 
         <div class="section-heading">

@@ -5,7 +5,7 @@
 @section('content')
 <main class="auth-shell">
     <x-auth.showcase
-        eyebrow="Account recovery"
+        eyebrow=""
         title="Back to"
         highlight="what matters."
         description="A simple, secure way to get back into your connected home and facility workspace."
@@ -25,29 +25,29 @@
                 <p>Enter the email address associated with your Home Hub account. We'll use it to help you get back in.</p>
             </header>
 
-            <form class="auth-form" data-preview-form>
+            <form class="auth-form" method="POST" action="{{ route('auth.password.request.action') }}">
+                @csrf
                 <div class="auth-field">
                     <label for="recovery-email">Email address</label>
                     <div class="auth-input-wrap">
                         <span class="auth-input-icon" aria-hidden="true">✉</span>
-                        <input id="recovery-email" name="email" type="email" placeholder="Enter your email" autocomplete="email">
+                        <input id="recovery-email"
+                            name="email" type="email"
+                            placeholder="Enter your email" autocomplete="email" />
                     </div>
                 </div>
 
-                <button class="auth-submit" type="submit" disabled aria-disabled="true">Send recovery link <span>→</span></button>
+                <button class="auth-submit"
+                    type="submit">Send recovery link <span>→</span></button>
             </form>
 
             <p class="auth-preview-note" role="note">
-                Password recovery is a UI preview. Email delivery and reset-token handling have not been implemented.
+                The recovery link will be send to your registered email address.
             </p>
 
             <div class="auth-panel__footer auth-panel__footer--stacked">
                 <span>Remembered your password?</span>
                 <a href="{{ route('login') }}">Return to Sign In</a>
-            </div>
-
-            <div class="auth-preview-shortcut">
-                Design review: <a href="{{ route('auth.password.reset') }}">View the reset password screen</a>
             </div>
         </div>
 
