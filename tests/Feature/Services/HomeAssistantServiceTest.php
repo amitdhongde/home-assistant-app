@@ -141,3 +141,43 @@ it('reports degraded connectivity when the Home Assistant token is rejected', fu
         'http_status' => 401,
     ]);
 });
+
+it('reports a disconnected provider when the Home Assistant host cannot be reached', function () {
+    config([
+        'services.home_assistant.url' => 'http://homeassistant.test:8123',
+        'services.home_assistant.token' => 'test-long-lived-token',
+    ]);
+
+    Http::preventStrayRequests();
+
+    Http::fake([
+        'http://homeassistant.test:8123/api/' => Http::failedConnection(),
+    ]);
+
+    $health = app(HomeAssistantService::class)->healthCheck();
+
+    expect($health)->toMatchArray([
+        'connection_status' => 'disconnected',
+        'error_code' => 'connection_failed',
+    ]);
+});
+
+it('reports degraded connectivity when Home Assistant returns an unexpected health response', function () {
+    config([
+        'services.home_assistant.url' => 'http://homeassistant.test:8123',
+        'services.home_assistant.token' => 'test-long-lived-token',
+    ]);
+
+    Http::preventStrayRequests();
+
+    Http::fake([
+        'http://homeassistant.test:8123/api/' => Http::response('<html>Not Home Assistant</html>', 200),
+    ]);
+
+    $health = app(HomeAssistantService::class)->healthCheck();
+
+    expect($health)->toMatchArray([
+        'connection_status' => 'degraded',
+        'error_code' => 'invalid_response',
+    ]);
+});
