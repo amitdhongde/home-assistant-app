@@ -38,7 +38,7 @@ The adapter MUST project only capabilities supported by a declared Google device
 - EXECUTE MUST NOT be advertised for read-only capabilities.
 - Provider IDs, raw MQTT topics, access tokens, and internal metadata MUST NOT be exposed in Google payloads unless explicitly required and reviewed.
 
-The internal water-tank measurements water.level_percentage and water.volume are retained in the canonical model. The generic Google sensor model does not define an arbitrary numeric tank-level/volume trait. Do not map them to an unrelated sensor trait.
+The internal water-tank measurements water.level_percentage and water.volume are retained in the canonical model. Google's SensorState trait supports a defined list of sensor names and units (for example, FilterLifeTime with PERCENTAGE, and CarbonMonoxideLevel with PARTS_PER_MILLION); it does not provide a general custom numeric sensor name for tank level or volume. Water tank level and volume are not in the documented supported sensor list. Do not mislabel tank level as FilterLifeTime or water volume as an unrelated sensor trait. Re-check the current supported sensor list before adding any future mapping. See https://developers.home.google.com/cloud-to-cloud/traits/sensorstate.
 
 ## QUERY
 
