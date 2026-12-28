@@ -241,7 +241,7 @@
                             <p>Project components</p>
                         </div>
                     </div>
-                    <span class="panel-meta">1 monitor planned</span>
+                    <span class="panel-meta">1 monitor in project</span>
                 </div>
 
                 <div class="device-list">
@@ -316,12 +316,12 @@
                     <div class="status-row">
                         <span class="status-row__icon status-row__icon--home">⌂</span>
                         <span class="status-row__name">Home Assistant</span>
-                        <span class="state-pill state-pill--muted">Not connected</span>
+                        <span class="state-pill state-pill--muted">Portal link pending</span>
                     </div>
                     <div class="status-row">
                         <span class="status-row__icon status-row__icon--mqtt">⌁</span>
                         <span class="status-row__name">MQTT Broker</span>
-                        <span class="state-pill state-pill--muted">Not connected</span>
+                        <span class="state-pill state-pill--muted">Portal link pending</span>
                     </div>
                     <div class="status-row">
                         <span class="status-row__icon status-row__icon--pi">π</span>
