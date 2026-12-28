@@ -84,6 +84,11 @@ final class HomeAssistantProvider
             $result['http_status'] = $exception->response->status();
 
             return $result;
+        } catch (UnexpectedValueException) {
+            $result['connection_status'] = 'degraded';
+            $result['error_code'] = 'invalid_response';
+
+            return $result;
         }
     }
 
