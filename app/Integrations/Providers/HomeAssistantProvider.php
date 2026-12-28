@@ -185,7 +185,8 @@ final class HomeAssistantProvider
             'external_id' => $entityId,
             'state' => $entityState,
             'attributes' => is_array($state['attributes'] ?? null) ? $state['attributes'] : [],
-            'observed_at' => $timestamps['last_reported']
+            'observed_at' => null,
+            'provider_reported_at' => $timestamps['last_reported']
                 ?? $timestamps['last_updated']
                 ?? $timestamps['last_changed'],
             'received_at' => $receivedAt,
