@@ -27,7 +27,12 @@ MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are normative requirements.
 - Canonical device schema: schemas/device.schema.json
 - Measurement schema: schemas/measurement.schema.json
 - Device state schema: schemas/device-state.schema.json
+- Capability definition schema: schemas/capability.schema.json
+- Capability registry schema: schemas/capability-registry.schema.json
 - Capability registry: capabilities/registry.json
+- Provider event schema: schemas/provider-event.schema.json
+- Runtime contract: contracts/runtime-contract.md
+- Water-tank example: examples/water-tank/
 
 ## Core boundaries
 
