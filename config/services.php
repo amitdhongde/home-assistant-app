@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'home_assistant' => [
+        'url' => env('HOME_ASSISTANT_URL'),
+        'token' => env('HOME_ASSISTANT_TOKEN'),
+        'connect_timeout' => (int) env('HOME_ASSISTANT_CONNECT_TIMEOUT', 3),
+        'timeout' => (int) env('HOME_ASSISTANT_TIMEOUT', 10),
+    ],
+
 ];
