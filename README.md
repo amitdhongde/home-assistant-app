@@ -1,10 +1,10 @@
 # Home Assistant App
 
-A self-hosted home automation portal built with **Laravel 13**. The goal is to provide a clean, extensible place to bring together home services, IoT devices, water-tank monitoring, and integrations with platforms such as Home Assistant and Google Home.
+A self-hosted home automation portal built with **Laravel 13**. It brings together home services, IoT devices, water-tank monitoring, and integrations with platforms such as Home Assistant and Google Home.
 
 This application complements Home Assistant; it is not intended to replace Home Assistant's automation engine.
 
-> **Project status:** The Laravel application currently provides the initial portal/welcome page. The reusable, language-independent Google Home integration is being defined in the [Home Integration Specification](integration-spec/README.md) (draft v0.1.0). The specification is not yet a working Google Home fulfillment implementation.
+> **Project status:** The responsive Home Hub dashboard is implemented as a static preview. Tank values are illustrative and are not live sensor readings. Home Assistant, MQTT, and Google Home connections are not yet wired into the dashboard. The reusable, language-independent Google Home integration is being defined in the [Home Integration Specification](integration-spec/README.md) (draft v0.1.0); it is not yet a working fulfillment implementation.
 
 ## Project goals
 
@@ -14,6 +14,21 @@ This application complements Home Assistant; it is not intended to replace Home 
 - Support the Water Tank Monitor project, including multiple tanks and their measurements.
 - Define a reusable, provider-independent integration framework for exposing supported devices and capabilities to **Google Home**.
 - Keep the core integration contracts independent of programming language, framework, and hosting environment.
+
+## Dashboard
+
+The dashboard is the application's home page. It uses the dark navy and blue Home Hub visual theme and includes:
+
+- A persistent navigation sidebar for Dashboard, Tanks, Devices, Automations, Integrations, Google Home, and System.
+- Summary cards for tank scope, data sources, total volume, average level, and alerts.
+- Three circular liquid-fill tank gauges for Parking Drinking Water Tank, Terrace Tank, and Parking Gardening Water Tank.
+- Water-volume distribution, device and sensor inventory, and a historical trend empty state.
+- System Status, Recent Activity, and Quick Actions panels.
+- A responsive mobile navigation menu and local date/time display.
+
+The circular gauges are reusable Blade components. Their sample percentages and volumes are **illustrative preview data**, clearly labelled as such. They must be replaced with validated measurements from the canonical device model when provider integration is implemented. Quick Actions are intentionally disabled until their behavior is connected.
+
+Styles are maintained in `resources/css/app.css`, JavaScript in `resources/js/app.js`, the shared shell in `resources/views/layouts/app.blade.php`, and the page in `resources/views/dashboard.blade.php`.
 
 ## Architecture direction
 
@@ -74,7 +89,7 @@ See the [capability registry](integration-spec/capabilities/registry.json) and [
 | Google account linking and fulfillment | Not implemented |
 | End-to-end Google Home testing | Not started |
 
-The specification is currently on the **specification/phase-1-v0.1.0** branch. It has not yet been merged into **main**.
+The specification was introduced on the **specification/phase-1-v0.1.0** branch. The dashboard work is on **feature/static-dashboard**. Neither branch has been merged into **main**.
 
 ## Water Tank Monitor
 
@@ -100,6 +115,7 @@ The same canonical device model should work for other IoT device categories in t
 |---|---|
 | Web application | Laravel 13 |
 | Language/runtime for the current app | PHP 8.3+ |
+| Frontend assets | Vite, Tailwind CSS 4, custom dashboard CSS |
 | IoT device firmware | ESP32 / Arduino framework |
 | Messaging | MQTT / Mosquitto |
 | Automation and device state | Home Assistant |
@@ -115,7 +131,7 @@ The integration specification does not prescribe PHP, Node.js, Python, or any ot
 
 - PHP 8.3 or later.
 - Composer.
-- Node.js and npm if building the frontend assets.
+- Node.js and npm.
 - SQLite for the default local development database, or another database supported by Laravel.
 
 ### Installation
@@ -138,16 +154,16 @@ For a local SQLite setup, create the database file if it does not already exist:
 touch database/database.sqlite
 ~~~
 
-Confirm the database settings in .env, then run migrations:
+Confirm the database settings in `.env`, then run migrations:
 
 ~~~bash
 php artisan migrate
 ~~~
 
-Build frontend assets when required:
+Install frontend dependencies and build the assets:
 
 ~~~bash
-npm install
+npm ci
 npm run build
 ~~~
 
@@ -159,13 +175,32 @@ php artisan serve
 
 The development server will print the local URL to open in a browser.
 
-### Existing Raspberry Pi deployment
+## Raspberry Pi / Apache deployment
 
-The application can also be served by Apache on the Raspberry Pi. The current local deployment uses the Raspberry Pi hostname and an Apache Alias:
+The current local deployment serves the application through an Apache Alias:
 
 **http://rpi5-8gb.local/home-assistant/**
 
-The Apache document root for the application should point to Laravel's public directory (or use an Alias to that directory). Keep .env, application source, and secrets outside the web-accessible document root.
+The Alias should point to Laravel's `public/` directory. Keep `.env`, application source, and secrets outside the web-accessible document root.
+
+Because the application is served under the `/home-assistant` URL prefix, configure the application URL and Vite asset prefix in the server's uncommitted `.env` file:
+
+~~~dotenv
+APP_URL=http://rpi5-8gb.local/home-assistant
+ASSET_URL=http://rpi5-8gb.local/home-assistant
+~~~
+
+Then rebuild the frontend assets:
+
+~~~bash
+npm ci
+npm run build
+php artisan optimize:clear
+~~~
+
+Laravel's Vite integration uses `ASSET_URL` to prefix built asset URLs. See the [Laravel Vite custom base URL documentation](https://laravel.com/docs/13.x/vite#custom-base-urls).
+
+Do not commit the server's `.env` file, application key, database, tokens, or provider credentials.
 
 ## Development principles
 
@@ -176,6 +211,7 @@ The Apache document root for the application should point to Laravel's public di
 - Do not silently merge conflicting Home Assistant and MQTT values.
 - Keep secrets, tokens, and local environment files out of source control.
 - Add conformance tests for schemas, provider adapters, state resolution, and destination protocol handling as implementation progresses.
+- Never present illustrative dashboard values as live measurements.
 
 ## Documentation
 
@@ -189,4 +225,4 @@ The Apache document root for the application should point to Laravel's public di
 
 ## License
 
-The application currently declares the MIT license in composer.json. See the repository's licensing files and dependency licenses before redistributing the project.
+The application currently declares the MIT license in `composer.json`. See the repository's licensing files and dependency licenses before redistributing the project.
