@@ -5,6 +5,7 @@ namespace App\Services\HomeAssistant;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
