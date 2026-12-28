@@ -334,14 +334,16 @@
                 Your Smart Home
             </div>
 
-            <a href="{{ route('login') }}" class="sign-in-link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                    <path d="M10 17l5-5-5-5"></path>
-                    <path d="M15 12H3"></path>
-                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                </svg>
-                <span>Sign In</span>
-            </a>
+            @if (Route::has('login') && !auth()->check())
+                <a href="{{ route('login') }}" class="sign-in-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M10 17l5-5-5-5"></path>
+                        <path d="M15 12H3"></path>
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                    </svg>
+                    <span>Sign In</span>
+                </a>
+            @endif
         </div>
     </header>
 
@@ -362,7 +364,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('login') }}" class="hero-icon">⌂</a>
+            <div class="hero-icon">⌂</div>
         </section>
 
         <div class="section-heading">
