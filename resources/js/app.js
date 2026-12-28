@@ -75,3 +75,12 @@ passwordToggles.forEach((toggle) => {
         toggle.setAttribute('aria-label', shouldShow ? 'Hide password' : 'Show password');
     });
 });
+
+
+const previewForms = document.querySelectorAll('[data-preview-form]');
+
+previewForms.forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+    });
+});
