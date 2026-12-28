@@ -1,8 +1,8 @@
 <?php
 
-use App\\Services\\HomeAssistantService;
-use Illuminate\\Http\\Client\\Request;
-use Illuminate\\Support\\Facades\\Http;
+use App\Services\HomeAssistantService;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 
 it('returns normalized entity snapshots using the configured bearer token', function () {
     config([
