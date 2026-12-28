@@ -99,6 +99,7 @@ final class HomeAssistantProvider
      *     state: string,
      *     attributes: array<string, mixed>,
      *     observed_at: string|null,
+     *     provider_reported_at: string|null,
      *     received_at: string,
      *     timestamps: array{
      *         last_changed: string|null,
@@ -133,6 +134,7 @@ final class HomeAssistantProvider
      *     state: string,
      *     attributes: array<string, mixed>,
      *     observed_at: string|null,
+     *     provider_reported_at: string|null,
      *     received_at: string,
      *     timestamps: array{
      *         last_changed: string|null,
@@ -157,6 +159,7 @@ final class HomeAssistantProvider
      *     state: string,
      *     attributes: array<string, mixed>,
      *     observed_at: string|null,
+     *     provider_reported_at: string|null,
      *     received_at: string,
      *     timestamps: array{
      *         last_changed: string|null,
