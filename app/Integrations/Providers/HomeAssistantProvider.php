@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Integrations\\Providers;
+namespace App\Integrations\Providers;
 
-use App\\Services\\HomeAssistant\\HomeAssistantApiClient;
-use Illuminate\\Http\\Client\\ConnectionException;
-use Illuminate\\Http\\Client\\RequestException;
+use App\Services\HomeAssistant\HomeAssistantApiClient;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use UnexpectedValueException;
 
 final class HomeAssistantProvider
