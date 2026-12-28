@@ -13,6 +13,7 @@ Route::post('/forgot-password', function () {
     // Handle forgot password action
     return view('auth.reset-password');
 })->name('auth.password.request.action');
+Route::view('/reset-password', 'auth.reset-password')->name('auth.password.reset');
 Route::post('/reset-password', function () {
     // Handle reset password action
     return view('auth.login');
