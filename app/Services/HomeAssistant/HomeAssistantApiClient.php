@@ -48,6 +48,10 @@ final class HomeAssistantApiClient
      */
     public function getState(string $entityId): array
     {
+        if (trim($entityId) === '') {
+            throw new InvalidArgumentException('A Home Assistant entity ID is required.');
+        }
+
         return $this->get('/api/states/'.rawurlencode($entityId));
     }
 
