@@ -84,3 +84,12 @@ previewForms.forEach((form) => {
         event.preventDefault();
     });
 });
+
+
+const previewActions = document.querySelectorAll('[data-preview-action], [data-preview-link]');
+
+previewActions.forEach((action) => {
+    action.addEventListener('click', (event) => {
+        event.preventDefault();
+    });
+});
