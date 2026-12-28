@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:home-integration:schema:measurement:0.1.0",
+  "title": "Canonical Measurement",
+  "description": "One observation of a device capability, including quality and provenance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "capabilityId", "value", "quality", "observedAt", "receivedAt", "source"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "capabilityId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9_]*)+$",
+      "maxLength": 120
+    },
+    "value": {
+      "type": ["number", "integer", "string", "boolean", "null"],
+      "description": "Null is used when no usable value exists; quality explains why."
+    },
+    "unit": {
+      "type": ["string", "null"],
+      "maxLength": 40,
+      "description": "Canonical unit identifier. Omitted only for dimensionless or non-quantitative values."
+    },
+    "quality": {
+      "type": "string",
+      "enum": ["VALID", "STALE", "INVALID", "UNAVAILABLE", "CONFLICTED"]
+    },
+    "observedAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Time the provider says the observation occurred; null when unknown."
+    },
+    "receivedAt": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "externalId"],
+      "properties": {
+        "providerId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+        "externalId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "eventId": { "type": ["string", "null"], "maxLength": 200 },
+        "sequence": { "type": ["string", "integer", "null"] }
+      }
+    },
+    "attributes": { "type": "object", "additionalProperties": true, "default": {} }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "capabilityId": { "const": "water.level_percentage" },
+          "quality": { "const": "VALID" }
+        },
+        "required": ["capabilityId", "quality"]
+      },
+      "then": {
+        "properties": {
+          "value": { "type": "number", "minimum": 0, "maximum": 100 },
+          "unit": { "const": "%" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capabilityId": { "const": "water.volume" },
+          "quality": { "const": "VALID" }
+        },
+        "required": ["capabilityId", "quality"]
+      },
+      "then": {
+        "properties": {
+          "value": { "type": "number", "minimum": 0 },
+          "unit": { "const": "L" }
+        }
+      }
+    }
+  ]
+}
