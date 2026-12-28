@@ -30,6 +30,18 @@ The circular gauges are reusable Blade components. Their sample percentages and 
 
 Styles are maintained in `resources/css/app.css`, JavaScript in `resources/js/app.js`, the shared shell in `resources/views/layouts/app.blade.php`, and the page in `resources/views/dashboard.blade.php`.
 
+## Authentication UI
+
+The repository includes static authentication interface previews:
+
+- `/login` — email/password form and Google/Apple sign-in buttons.
+- `/forgot-password` — account recovery email form.
+- `/reset-password` — new password and confirmation form.
+
+These pages share a standalone authentication layout and generic Home Hub showcase illustration. Their styles live in `resources/css/app.css`, with password visibility toggles in `resources/js/app.js`.
+
+**Important:** These are UI-only preview pages. The social sign-in buttons and form submission buttons are disabled. Socialite, OAuth credentials/callbacks, user authentication, password reset email delivery, reset tokens, and password updates have not been implemented.
+
 ## Architecture direction
 
 The intended data flow separates data providers, the canonical device model, and destination integrations:
