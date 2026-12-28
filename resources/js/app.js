@@ -55,3 +55,23 @@ if (sidebar && sidebarToggle && sidebarBackdrop) {
         }
     });
 }
+
+
+const passwordToggles = document.querySelectorAll('[data-password-toggle]');
+
+passwordToggles.forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+        const targetId = toggle.getAttribute('data-target');
+        const passwordInput = targetId ? document.getElementById(targetId) : null;
+
+        if (!(passwordInput instanceof HTMLInputElement)) {
+            return;
+        }
+
+        const shouldShow = passwordInput.type === 'password';
+
+        passwordInput.type = shouldShow ? 'text' : 'password';
+        toggle.textContent = shouldShow ? 'Hide' : 'Show';
+        toggle.setAttribute('aria-label', shouldShow ? 'Hide password' : 'Show password');
+    });
+});
