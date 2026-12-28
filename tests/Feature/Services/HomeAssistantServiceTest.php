@@ -35,7 +35,8 @@ it('returns normalized entity snapshots using the configured bearer token', func
             'provider_id' => 'home-assistant',
             'external_id' => 'sensor.parking_drinking_water_level',
             'state' => '75.0',
-            'observed_at' => '2026-12-28T10:01:00+00:00',
+            'observed_at' => null,
+            'provider_reported_at' => '2026-12-28T10:01:00+00:00',
             'timestamps' => [
                 'last_changed' => '2026-12-28T10:00:00+00:00',
                 'last_updated' => '2026-12-28T10:00:00+00:00',
@@ -72,7 +73,8 @@ it('returns one entity snapshot from its entity id', function () {
         'provider_id' => 'home-assistant',
         'external_id' => 'sensor.outdoor_temperature',
         'state' => '28.4',
-        'observed_at' => '2026-12-28T10:00:00+00:00',
+        'observed_at' => null,
+        'provider_reported_at' => '2026-12-28T10:00:00+00:00',
     ]);
 
     Http::assertSent(fn (Request $request): bool => $request->url() === 'http://homeassistant.test:8123/api/states/sensor.outdoor_temperature'
