@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "tank_parking_drinking",
+  "name": "Parking Drinking Water Tank",
+  "aliases": ["Parking Drinking Tank"],
+  "deviceType": "water_tank",
+  "room": "Parking",
+  "manufacturer": "Home Integration",
+  "model": "Ultrasonic Water Tank Monitor",
+  "capabilities": [
+    "device.availability",
+    "water.level_percentage",
+    "water.volume",
+    "water.capacity",
+    "water.low_level"
+  ],
+  "providerReferences": [
+    {
+      "providerId": "home-assistant",
+      "externalId": "sensor.parking_drinking_tank_level",
+      "accountScope": "household-primary"
+    },
+    {
+      "providerId": "mqtt",
+      "externalId": "home/tanks/parking_drinking/state",
+      "accountScope": "household-primary"
+    }
+  ],
+  "metadata": {
+    "tankPurpose": "drinking_water",
+    "sensorType": "AJ-SR04M"
+  }
+}
