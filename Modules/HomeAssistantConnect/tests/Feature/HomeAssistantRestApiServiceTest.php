@@ -188,6 +188,25 @@ class HomeAssistantRestApiServiceTest extends TestCase
         }
     }
 
+
+    public function test_it_throws_configuration_exception_when_base_url_is_missing(): void
+    {
+        config()->set('homeassistantconnect.rest.enabled', true);
+        config()->set('homeassistantconnect.rest.base_url', '');
+        config()->set('homeassistantconnect.rest.access_token', 'test-token');
+
+        try {
+            app(HomeAssistantClient::class)->get('/api/states');
+            $this->fail('Expected a HomeAssistantConfigurationException to be thrown.');
+        } catch (HomeAssistantConfigurationException $exception) {
+            $this->assertSame(500, $exception->getStatusCode());
+            $this->assertSame(
+                'Home Assistant REST base URL and access token must be configured.',
+                $exception->getMessage(),
+            );
+        }
+    }
+
     public function test_it_throws_unauthorized_exception_when_rest_transport_is_disabled(): void
     {
         config()->set('homeassistantconnect.rest.enabled', false);
