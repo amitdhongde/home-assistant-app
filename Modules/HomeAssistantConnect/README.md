@@ -78,3 +78,22 @@ message handler after receiving a message.
 
 No Home Assistant command or configuration endpoints are implemented. This
 module is for read-only data retrieval and event publication.
+
+
+## REST client and exceptions
+
+HomeAssistantClient is registered as a singleton and centralizes the Home
+Assistant REST base URL, bearer-token authentication, timeout and TLS
+verification. Its get() method returns the decoded JSON response as an array.
+
+Non-success HTTP responses are translated as follows:
+
+- HTTP 400 becomes EntityException (status 400).
+- HTTP 401 becomes UnauthorizedException (status 401).
+- Other HTTP errors become HomeAssistantConnectException with the received
+  HTTP status code preserved.
+- Calling the REST client while the REST transport is disabled also raises
+  UnauthorizedException (status 401).
+
+HomeAssistantRestApiService delegates state retrieval to this client and
+publishes successful results through HomeAssistantEventPublisher.
