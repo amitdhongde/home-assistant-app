@@ -11,11 +11,11 @@ The existing repository name is retained for now. **Home Monitoring App** is the
 
 1. **Observe, do not control.** The application presents device state, measurements, history and monitoring information. It does not configure devices or execute device commands.
 2. **Home Assistant independence.** Home Assistant is an optional provider. The application must remain useful if Home Assistant is replaced or removed.
-3. **Brokered telemetry.** Production telemetry enters through a message transport. MQTT with Mosquitto is the initial transport. Home Assistant publishes; the application subscribes. The application does not call Home Assistant REST or WebSocket APIs in its normal production data path.
+3. **Multiple ingress transports.** HomeAssistantConnect can retrieve data through REST, WebSocket, MQTT or an inbound SQS queue populated by an external publisher/bridge. MQTTConnect can support other MQTT providers. These paths are optional and independently configurable.
 4. **Canonical domain model.** Devices, capabilities, measurements, quality, timestamps and provenance are provider- and transport-independent.
-5. **Independent infrastructure.** Home Assistant, Mosquitto, Home Monitoring App and its database have independent deployment and lifecycle boundaries.
+5. **Independent infrastructure.** Home Assistant, Mosquitto, external AWS queues, Home Monitoring App and its database have independent deployment and lifecycle boundaries.
 6. **Network segmentation.** The target deployment supports separate network zones/VLANs with default-deny inter-zone rules.
-7. **Queue abstraction.** Application processing uses Laravel's queue contracts, not a hard-coded queue backend.
+7. **Queue abstraction.** Application processing uses Laravel's queue contracts, not a hard-coded internal queue backend. An external SQS provider queue is a separate integration.
 8. **Modular Laravel application.** The application uses feature modules while reusable domain contracts remain framework-independent.
 9. **Containerized deployment.** Home Monitoring App is Dockerized and independently deployable. Docker Compose is the initial orchestration choice.
 
@@ -31,37 +31,47 @@ flowchart TD
 
     subgraph Messaging["Messaging zone"]
         MQTT["Mosquitto MQTT broker"]
+        SQS["External AWS SQS queue"]
+        Bridge["HA data publisher / bridge"]
     end
 
     subgraph Application["Application zone"]
-        Ingest["MQTT consumer"]
-        Queue["Laravel Queue"]
-        Core["Canonical processing"]
+        HAC["HomeAssistantConnect"]
+        MQTTConnect["MQTTConnect"]
+        Queue["Laravel internal queue"]
+        Core["HomeMonitoringCore"]
         Web["Home Monitoring App"]
-        Ingest --> Queue --> Core --> Web
+        HAC --> Queue
+        MQTTConnect --> Queue
+        Queue --> Core --> Web
     end
 
     subgraph Data["Data zone"]
         DB[("Independently managed database")]
     end
 
-    HA -->|"Publish selected telemetry"| MQTT
-    MQTT -->|"Subscribe to permitted topics"| Ingest
+    HA <-->|"REST / WebSocket (read-only)"| HAC
+    HA -->|"MQTT publish"| MQTT
+    MQTT -->|"HA topic subscriptions"| HAC
+    HA --> Bridge --> SQS
+    MQTT -->|"Other provider subscriptions"| MQTTConnect
+    SQS -->|"SQS receive/delete"| HAC
     Core <--> DB
     Web --> DB
 ~~~
 
-The arrows represent permitted application data flows. MQTT connections are initiated independently by publishers and subscribers toward the broker. MQTT uses a bidirectional network session for protocol acknowledgements; the intended one-way property is enforced at the application/topic-permission level, not by claiming a physical air gap.
+The arrows represent permitted application data flows. MQTT and SQS are inbound provider data paths; the Home Assistant API/WebSocket path uses read-only credentials and does not expose a device-command path.
 
 ## Architecture documents
 
 ### Decisions
 
 - [ADR 0001 — Product scope and Home Assistant independence](decisions/0001-product-scope-and-home-assistant-independence.md)
-- [ADR 0002 — Brokered telemetry ingestion](decisions/0002-brokered-telemetry-ingestion.md)
+- [ADR 0002 — Brokered telemetry ingestion](decisions/0002-brokered-telemetry-ingestion.md) (superseded by ADR 0006)
 - [ADR 0003 — Independent deployment and network segmentation](decisions/0003-independent-deployment-and-network-segmentation.md)
 - [ADR 0004 — Modular application and package boundaries](decisions/0004-modular-application-and-package-boundaries.md)
 - [ADR 0005 — Laravel queue abstraction](decisions/0005-laravel-queue-abstraction.md)
+- [ADR 0006 — Multi-transport Home Assistant ingress](decisions/0006-multi-transport-home-assistant-ingress.md)
 
 ### Contracts and operations
 
@@ -71,17 +81,18 @@ The arrows represent permitted application data flows. MQTT connections are init
 
 ### Existing domain integration specification
 
-The [Home Integration Specification](../integration-spec/README.md) remains the source of truth for canonical device, capability, measurement, provider-event and destination contracts. This architecture applies those contracts to Home Monitoring App deployment and broker-first ingestion.
+The [Home Integration Specification](../integration-spec/README.md) remains the source of truth for canonical device, capability, measurement, provider-ingress, provider-event and destination contracts.
 
 ## Terms
 
 - **Provider:** A system that produces device metadata, state or telemetry, such as Home Assistant, ESPHome or a direct MQTT device.
-- **Transport:** The mechanism that carries provider messages to the application, initially MQTT.
-- **Ingestion adapter:** The application boundary that receives transport messages and translates provider-specific content into canonical events.
+- **Transport:** The mechanism that carries provider data to the application: REST, WebSocket, MQTT or SQS for Home Assistant.
+- **Provider connector:** A module that communicates with an external provider and publishes a provider-ingress event.
+- **Provider-ingress event:** A transport-aware source envelope consumed and interpreted by HomeMonitoringCore.
 - **Canonical core:** Framework-independent concepts and rules for devices, capabilities, measurements, provenance, freshness and quality.
-- **Laravel job:** An internal asynchronous unit of work dispatched after message acceptance. It is not the external telemetry protocol.
-- **Logical one-way telemetry:** Publishers may publish to allowed topics and consumers may subscribe to allowed topics; consumers cannot use this path to send commands back to Home Assistant.
+- **Laravel job:** An internal asynchronous unit of work dispatched after provider-event acceptance. It is not the external telemetry protocol.
+- **Read-only integration:** A provider connection that retrieves and receives metadata/state but does not issue device commands or change provider configuration.
 
 ## Current implementation status
 
-These documents record the target architecture, not a claim that it is already deployed. Existing Laravel code, the direct Home Assistant client, MQTT services and the dashboard are transitional implementation pieces. Production adoption of the broker-first path requires the roadmap milestones, especially message-contract validation, ACL testing, durable ingestion and the water-tank vertical slice.
+These documents record the target architecture, not a claim that every transport worker is already deployed. HomeAssistantConnect's module and event envelope are being introduced incrementally. Concrete WebSocket, MQTT and SQS client workers remain separate implementation steps; REST state retrieval is the first concrete client path.

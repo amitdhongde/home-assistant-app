@@ -1,16 +1,20 @@
 # Runtime Contract
 
-Specification: 0.1.1
+Specification: 0.1.2
 
 ## Purpose
 
-The runtime is the executable host around the language-neutral core and adapters. It supplies infrastructure without changing the canonical model or provider/destination contracts.
+The runtime is the executable host around provider connectors, the canonical core and destination adapters. It supplies infrastructure without changing the canonical model or provider/destination contracts.
 
 ## Home Monitoring deployment profile
 
-The Home Monitoring App uses a broker-first production ingress path. Providers publish selected telemetry to a message broker; the application consumes those messages and dispatches internal processing. The normal production monitoring path MUST NOT require direct API access from the application to Home Assistant.
+Home Monitoring supports multiple independently configurable provider-ingress paths. For Home Assistant, these include direct REST API retrieval, WebSocket subscriptions, MQTT subscriptions, and an inbound AWS SQS queue populated by an external publisher or bridge. A deployment MAY enable one or several paths.
 
-Home Monitoring App, Home Assistant, the message broker and the application database are independently deployable systems. The application database is outside the application's container lifecycle. The Home Monitoring App is containerized, with web, transport-consumer, queue-worker and scheduler processes independently manageable. Network segmentation and least-privilege flows are described in [the Home Monitoring App architecture](../../architecture/README.md).
+MQTTConnect may independently subscribe to MQTT providers that are not Home Assistant. Each connector publishes provider-ingress events, which are delivered to HomeMonitoringCore through the internal Laravel queue.
+
+The external AWS SQS provider queue is distinct from Laravel's internal queue. Laravel may use a database, Redis, or SQS connection for internal queued listeners; this does not make the external provider queue and internal queue the same contract.
+
+Home Monitoring App, Home Assistant, message brokers, external queues and the application database are independently deployable systems. The application database is outside the app container lifecycle. The Home Monitoring App is containerized, with web, transport-consumer, queue-worker and scheduler processes independently manageable. Network segmentation and least-privilege flows are described in the Home Monitoring App architecture.
 
 This deployment profile does not change the Google Cloud-to-cloud public HTTPS requirements below. A Google fulfillment endpoint may be deployed separately from the local read-only monitoring interface.
 
@@ -19,11 +23,12 @@ This deployment profile does not change the Google Cloud-to-cloud public HTTPS r
 | Port | Responsibility |
 |---|---|
 | HTTP fulfillment | Receive Google Cloud-to-cloud intent requests over HTTPS |
+| Provider transport clients | Manage REST, WebSocket, MQTT and SQS connections enabled for a provider |
 | Account/token store | Resolve OAuth tokens to immutable integration account IDs |
 | Device registry store | Persist canonical devices and provider references |
 | State store | Persist the latest resolved snapshot and provenance |
-| Event delivery | Deliver provider and canonical events with retry/deduplication |
-| Job scheduler/queue | Schedule Report State, Request Sync, polling and retries |
+| Event delivery | Deliver provider-ingress and canonical events with retry/deduplication |
+| Job scheduler/queue | Schedule snapshots, retries, Report State and Request Sync |
 | Secret store | Supply provider and Google credentials without source control |
 | Clock | Provide UTC timestamps and bounded clock-skew diagnostics |
 | Observability | Structured logs, metrics, health and correlation IDs |
@@ -37,7 +42,7 @@ The following profiles are candidate deployments, not product decisions:
 - Single-host: all components on a Raspberry Pi or other always-on host.
 - Containerized: one or more containers with persistent volumes and externally managed ingress.
 - Cloud-hosted: a public HTTPS service with managed persistence, queueing, and secrets.
-- Hybrid: private provider adapters on a home network communicate securely with a public fulfillment runtime.
+- Hybrid: private provider connectors communicate securely with a public fulfillment runtime.
 
 ## Public ingress
 
@@ -47,7 +52,7 @@ A deployment MUST provide:
 - Public DNS and valid TLS for the fulfillment endpoint.
 - A supported path from the fulfillment runtime to provider data.
 - Authentication between remote components where a hybrid design is used.
-- No direct exposure of unauthenticated MQTT or Home Assistant administration interfaces.
+- No direct exposure of unauthenticated MQTT, SQS consumer credentials or Home Assistant administration interfaces.
 
 ## Runtime portability
 

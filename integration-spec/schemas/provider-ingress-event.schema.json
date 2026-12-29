@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:home-integration:schema:provider-ingress-event:0.1.0",
+  "title": "Provider Ingress Event",
+  "description": "Transport-aware source envelope emitted by a provider connector before canonical monitoring interpretation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "providerId", "transport", "messageType", "receivedAt", "payload"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "providerId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "transport": {
+      "type": "string",
+      "enum": ["rest", "websocket", "mqtt", "sqs"]
+    },
+    "messageType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "accountScope": {
+      "type": ["string", "null"],
+      "maxLength": 200,
+      "description": "Opaque, non-secret identifier for the provider installation or account."
+    },
+    "externalId": {
+      "type": ["string", "null"],
+      "maxLength": 512,
+      "description": "Provider-side entity/device reference when the message concerns one identifiable source object."
+    },
+    "eventId": { "type": ["string", "null"], "maxLength": 200 },
+    "observedAt": { "type": ["string", "null"], "format": "date-time" },
+    "receivedAt": { "type": "string", "format": "date-time" },
+    "payload": {
+      "type": "object",
+      "description": "Original or minimally wrapped provider payload. Canonical domain interpretation is performed downstream."
+    }
+  }
+}

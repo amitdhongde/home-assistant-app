@@ -1,21 +1,30 @@
 # Architecture Overview
 
-Specification: 0.1.1
+Specification: 0.1.2
 
 ## 1. Logical flow
 
-    Home Assistant exporter --> MQTT broker ----\
-                                                  +--> Provider manager
-    Direct MQTT providers ---> MQTT broker ------/          |
-                                                              v
-                                                        Canonical core
-                              +---------------------------+
-                              | Device registry           |
-                              | Capability registry       |
-                              | State snapshots           |
-                              | State/event resolution    |
-                              | Identity and provenance   |
-                              +---------------------------+
+    Home Assistant REST API ------------------------\
+    Home Assistant WebSocket ------------------------+--> HomeAssistantConnect
+    Home Assistant --> MQTT broker -----------------+          |
+    Home Assistant --> External bridge --> AWS SQS -/          |
+                                                                 v
+                                                      Provider-ingress event
+                                                                 |
+    Other MQTT providers --> MQTTConnect ------------------------+
+                                                                 |
+                                                                 v
+                                                          Laravel Queue
+                                                                 |
+                                                                 v
+                                                          HomeMonitoringCore
+                              +----------------------------------+
+                              | Device registry                  |
+                              | Capability registry              |
+                              | State snapshots                   |
+                              | State/event resolution            |
+                              | Identity and provenance           |
+                              +----------------------------------+
                                             |
                                             v
                                 Google Cloud-to-cloud adapter
@@ -35,19 +44,25 @@ The runtime hosts interfaces and background work. It may run on a Raspberry Pi, 
 
 ## 2. Components
 
-### Provider adapters
+### Provider connectors
 
-A provider adapter normalizes provider-specific messages or snapshots into the canonical model. Adapters may receive data through push transports or use a pull interface where the deployment explicitly allows it.
+Provider connectors acquire provider data through one or more configured transports and publish a common provider-ingress event envelope.
 
-For the Home Monitoring App production profile:
+HomeAssistantConnect supports:
+- Home Assistant REST API for state snapshots and reconciliation.
+- Home Assistant WebSocket for registry commands, subscriptions, and live events.
+- MQTT subscriptions for Home Assistant data exported to a broker.
+- An inbound AWS SQS listener for messages forwarded by an external publisher or bridge.
 
-- Home Assistant exports selected entity/device telemetry to the MQTT broker.
-- The Home Monitoring application consumes those messages using a dedicated subscriber identity.
-- The production monitoring path MUST NOT call Home Assistant REST or WebSocket APIs.
-- Direct MQTT publishers may publish their own provider-scoped telemetry through the same broker.
-- Device discovery and recovery snapshots must be delivered through an explicit exporter/snapshot mechanism; the application must not silently fall back to direct Home Assistant API polling.
+MQTTConnect is a separate integration for MQTT-connected providers that are not necessarily Home Assistant. Both connectors can publish data into the same downstream ingestion contract.
 
-Adapters are independent. The same physical device may be visible through more than one provider.
+Each transport is independently configurable. A deployment MAY enable one or several transports. A device visible through multiple transports remains subject to explicit identity and source-resolution rules.
+
+### Provider-ingress event
+
+The connector emits a transport-aware envelope containing provider ID, transport, message type, account scope, optional source/event identifiers, source observation time when supplied, application receipt time, and the received payload.
+
+The connector does not assign canonical device IDs, infer capabilities, resolve competing sources, or persist monitoring measurements. Those are HomeMonitoringCore responsibilities.
 
 ### Canonical core
 
@@ -61,15 +76,13 @@ The core:
 
 ### Destination adapters
 
-A destination adapter projects only devices, capabilities, and states supported by the destination protocol. It MUST NOT leak provider-specific concepts into the destination contract.
-
-The initial destination adapter implements Google Home Cloud-to-cloud.
+A destination adapter projects only devices, capabilities, and states supported by the destination protocol. It MUST NOT leak provider-specific concepts into the destination contract. The initial destination adapter implements Google Home Cloud-to-cloud.
 
 ### Runtime and infrastructure
 
-The runtime supplies HTTP hosting and TLS where required, authentication and secret storage, persistent device/account mappings, broker/transport consumers, event delivery/retry/scheduling, and observability. For Home Monitoring production deployments, the database and message broker have independent deployment and lifecycle boundaries.
+The runtime supplies HTTP hosting and TLS where required, authentication and secret storage, persistent device/account mappings, transport consumers, event delivery/retry/scheduling, and observability. The internal Laravel queue is distinct from any external provider queue such as AWS SQS.
 
-These are runtime ports. The specification does not select a hosting vendor or programming language.
+Home Monitoring App, Home Assistant, message brokers, external queues and the application database have independent deployment and lifecycle boundaries.
 
 ## 3. Identity model
 
@@ -89,11 +102,13 @@ Google device IDs and Google agentUserId values are destination/account identifi
 
 ### Discovery and registry changes
 
-Provider discovery updates the canonical registry. In a push-based deployment, providers publish registry/device metadata snapshots or registry-change events through the configured transport. Addition, removal, rename or capability changes emit a registry-change event. The Google adapter can use this event to schedule Request Sync for linked accounts.
+HomeAssistantConnect may retrieve Home Assistant device, entity and area registry metadata over WebSocket. Registry data is published as provider-ingress events. HomeMonitoringCore maps imported metadata into the canonical registry. The app does not independently manage Home Assistant's physical area hierarchy.
+
+Discovery updates the canonical registry. Addition, removal, rename or capability changes emit a canonical registry-change event. The Google adapter can use that event to schedule Request Sync for linked accounts.
 
 ### State changes
 
-Provider updates are validated and resolved into canonical state. Accepted changes emit a canonical event. The Google adapter projects the changed state and, where supported, schedules Report State.
+REST snapshots, WebSocket state events, MQTT messages and SQS messages enter through their configured HomeAssistantConnect handlers. HomeMonitoringCore validates and interprets the payload, resolves it to canonical state, and emits canonical events. Accepted changes may cause the Google adapter to project updated state and schedule Report State.
 
 ### User-initiated QUERY
 
@@ -109,18 +124,20 @@ EXECUTE is available only for capabilities explicitly declared writable and supp
 
 - Provider credentials MUST be stored outside source control and encrypted at rest where persistence is used.
 - Tokens and credentials MUST NOT be written to ordinary application logs.
+- Home Assistant API credentials MUST be read-only for this integration; command and configuration endpoints MUST NOT be called.
+- MQTT identities MUST be restricted to the topics they need to subscribe to.
+- SQS consumers MUST receive/delete only from their assigned queue.
 - Device and account lookups MUST be scoped to the authenticated integration account.
 - Public fulfillment endpoints MUST use HTTPS.
 - OAuth access tokens MUST be validated before processing authenticated intents.
 - Home Graph API calls MUST use required Google service credentials and scopes.
 - Provider input MUST be treated as untrusted and validated against canonical schemas.
-- DISCONNECT MUST stop future state reporting for that linked account.
 
 ## 6. Design constraints
 
 - No dependency from canonical core to a runtime framework.
-- No dependency from provider adapters to Google protocol types.
-- No assumption that MQTT delivery is exactly-once or globally ordered.
+- No dependency from provider connectors to Google protocol types.
+- No assumption that MQTT/SQS delivery is exactly-once or globally ordered.
 - No blind last-write-wins merge across providers.
 - No Google payload may contain a state or trait not declared for the device in SYNC.
 - Internal-only measurements remain available to the application even when Google cannot represent them.

@@ -2,14 +2,21 @@
 
 All notable specification changes are documented here.
 
+## 0.1.2 - 2026-12-29
+
+- Add a provider-ingress event envelope separating transport receipt from canonical interpretation.
+- Support Home Assistant data through REST, WebSocket, MQTT and an external AWS SQS queue.
+- Clarify that HomeAssistantConnect owns provider communication and event publication while HomeMonitoringCore owns canonical interpretation and persistence.
+- Clarify that the external SQS provider queue is separate from Laravel's internal queue.
+- Retain MQTT as a supported path without making it the exclusive Home Assistant ingress path.
+- Supersede the broker-only production profile; canonical JSON Schema identifiers remain at 0.1.0.
+
 ## 0.1.1 - 2026-12-29
 
-- Clarify push-based provider ingestion and the broker-first Home Monitoring production profile.
-- Specify that the normal Home Monitoring data path does not call Home Assistant REST or WebSocket APIs.
+- Clarify push-based provider ingestion and the original broker-first Home Monitoring production profile.
 - Clarify read-only Home Monitoring behaviour separately from optional command support in the generic destination/provider contracts.
 - Align runtime documentation with independently deployed application, message broker and database boundaries.
 - Keep canonical JSON Schema identifiers at 0.1.0 because their field definitions are unchanged.
-
 
 ## 0.1.0 - 2026-12-28
 

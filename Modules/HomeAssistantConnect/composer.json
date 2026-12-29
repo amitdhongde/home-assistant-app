@@ -1,0 +1,15 @@
+{
+    "name": "home-monitoring/home-assistant-connect",
+    "description": "Home Assistant transport integration and event publishing module.",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Modules\\HomeAssistantConnect\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\HomeAssistantConnect\\Tests\\": "tests/"
+        }
+    }
+}
