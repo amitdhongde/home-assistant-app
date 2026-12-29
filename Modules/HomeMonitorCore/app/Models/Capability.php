@@ -26,6 +26,14 @@ final class Capability extends CoreModel
         if (trim($id) === '' || trim($category) === '' || trim($description) === '') {
             throw new InvalidArgumentException('A capability requires an ID, category and description.');
         }
+
+        if (! in_array($valueType, ['number', 'integer', 'string', 'boolean', 'availability', 'object'], true)) {
+            throw new InvalidArgumentException('A capability has an unsupported valueType.');
+        }
+
+        if (! in_array($access, ['read_only', 'read_write'], true)) {
+            throw new InvalidArgumentException('A capability has an unsupported access value.');
+        }
     }
 
     /**
@@ -34,11 +42,11 @@ final class Capability extends CoreModel
     public static function fromArray(array $data): self
     {
         return new self(
-            id: (string) ($data['id'] ?? ''),
-            category: (string) ($data['category'] ?? ''),
-            valueType: (string) ($data['valueType'] ?? ''),
-            access: (string) ($data['access'] ?? ''),
-            description: (string) ($data['description'] ?? ''),
+            id: is_string($data['id'] ?? null) ? $data['id'] : '',
+            category: is_string($data['category'] ?? null) ? $data['category'] : '',
+            valueType: is_string($data['valueType'] ?? null) ? $data['valueType'] : '',
+            access: is_string($data['access'] ?? null) ? $data['access'] : '',
+            description: is_string($data['description'] ?? null) ? $data['description'] : '',
             unit: is_string($data['unit'] ?? null) ? $data['unit'] : null,
             minimum: is_int($data['minimum'] ?? null) || is_float($data['minimum'] ?? null)
                 ? $data['minimum']

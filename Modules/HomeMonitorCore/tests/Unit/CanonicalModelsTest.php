@@ -2,6 +2,7 @@
 
 namespace Modules\HomeMonitorCore\Tests\Unit;
 
+use InvalidArgumentException;
 use Modules\HomeMonitorCore\Enums\DeviceAvailability;
 use Modules\HomeMonitorCore\Enums\MeasurementQuality;
 use Modules\HomeMonitorCore\Models\Capability;
@@ -9,7 +10,6 @@ use Modules\HomeMonitorCore\Models\Device;
 use Modules\HomeMonitorCore\Models\DeviceState;
 use Modules\HomeMonitorCore\Models\Measurement;
 use Modules\HomeMonitorCore\Models\ProviderIngressEvent;
-use Modules\HomeMonitorCore\Models\ProviderReference;
 use PHPUnit\Framework\TestCase;
 
 class CanonicalModelsTest extends TestCase
@@ -105,5 +105,18 @@ class CanonicalModelsTest extends TestCase
 
         self::assertSame($payload, $event->toArray());
         self::assertNull($event->observedAt);
+    }
+
+    public function test_device_factory_rejects_incomplete_provider_references(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        Device::fromArray([
+            'id' => 'device.one',
+            'name' => 'Device One',
+            'deviceType' => 'sensor',
+            'capabilities' => ['temperature'],
+            'providerReferences' => [['providerId' => 'home-assistant']],
+        ]);
     }
 }

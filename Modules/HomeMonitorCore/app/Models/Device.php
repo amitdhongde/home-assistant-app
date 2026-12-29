@@ -33,6 +33,10 @@ final class Device extends CoreModel
             throw new InvalidArgumentException('A canonical device requires id, name and deviceType.');
         }
 
+        if ($capabilities === [] || $providerReferences === []) {
+            throw new InvalidArgumentException('A canonical device requires at least one capability and provider reference.');
+        }
+
         foreach ($providerReferences as $reference) {
             if (! $reference instanceof ProviderReference) {
                 throw new InvalidArgumentException('Device providerReferences must contain ProviderReference models.');
@@ -51,17 +55,29 @@ final class Device extends CoreModel
      */
     public static function fromArray(array $data): self
     {
-        $references = array_map(
-            static fn (array $reference): ProviderReference => ProviderReference::fromArray($reference),
-            array_filter($data['providerReferences'] ?? [], 'is_array'),
-        );
+        $referenceData = $data['providerReferences'] ?? null;
+        $capabilityData = $data['capabilities'] ?? null;
+
+        if (! is_array($referenceData) || ! is_array($capabilityData)) {
+            throw new InvalidArgumentException('A device requires providerReferences and capabilities arrays.');
+        }
+
+        $references = [];
+
+        foreach ($referenceData as $reference) {
+            if (! is_array($reference)) {
+                throw new InvalidArgumentException('Each device provider reference must be an object.');
+            }
+
+            $references[] = ProviderReference::fromArray($reference);
+        }
 
         return new self(
-            id: (string) ($data['id'] ?? ''),
-            name: (string) ($data['name'] ?? ''),
-            deviceType: (string) ($data['deviceType'] ?? ''),
-            capabilities: is_array($data['capabilities'] ?? null) ? array_values($data['capabilities']) : [],
-            providerReferences: array_values($references),
+            id: is_string($data['id'] ?? null) ? $data['id'] : '',
+            name: is_string($data['name'] ?? null) ? $data['name'] : '',
+            deviceType: is_string($data['deviceType'] ?? null) ? $data['deviceType'] : '',
+            capabilities: array_values($capabilityData),
+            providerReferences: $references,
             aliases: is_array($data['aliases'] ?? null) ? array_values($data['aliases']) : [],
             room: self::nullableString($data['room'] ?? null),
             manufacturer: self::nullableString($data['manufacturer'] ?? null),

@@ -37,16 +37,27 @@ final class DeviceState extends CoreModel
      */
     public static function fromArray(array $data): self
     {
-        $measurements = array_map(
-            static fn (array $measurement): Measurement => Measurement::fromArray($measurement),
-            array_filter($data['measurements'] ?? [], 'is_array'),
-        );
+        $measurementData = $data['measurements'] ?? null;
+
+        if (! is_array($measurementData)) {
+            throw new InvalidArgumentException('A device state requires a measurements array.');
+        }
+
+        $measurements = [];
+
+        foreach ($measurementData as $measurement) {
+            if (! is_array($measurement)) {
+                throw new InvalidArgumentException('Each device state measurement must be an object.');
+            }
+
+            $measurements[] = Measurement::fromArray($measurement);
+        }
 
         return new self(
-            deviceId: (string) ($data['deviceId'] ?? ''),
-            availability: DeviceAvailability::from((string) ($data['availability'] ?? 'UNKNOWN')),
-            updatedAt: (string) ($data['updatedAt'] ?? ''),
-            measurements: array_values($measurements),
+            deviceId: is_string($data['deviceId'] ?? null) ? $data['deviceId'] : '',
+            availability: DeviceAvailability::from(is_string($data['availability'] ?? null) ? $data['availability'] : 'UNKNOWN'),
+            updatedAt: is_string($data['updatedAt'] ?? null) ? $data['updatedAt'] : '',
+            measurements: $measurements,
             diagnostics: is_array($data['diagnostics'] ?? null) ? $data['diagnostics'] : [],
         );
     }

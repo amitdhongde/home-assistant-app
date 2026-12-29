@@ -25,13 +25,13 @@ final class ProviderIngressEvent extends CoreModel
         public readonly array $payload,
     ) {
         if (
-            trim($schemaVersion) === ''
+            $schemaVersion !== '0.1.0'
             || trim($providerId) === ''
             || trim($transport) === ''
             || trim($messageType) === ''
             || trim($receivedAt) === ''
         ) {
-            throw new InvalidArgumentException('A provider ingress event is missing a required envelope field.');
+            throw new InvalidArgumentException('A provider ingress event is missing a required or supported envelope field.');
         }
 
         if (! in_array($transport, ['rest', 'websocket', 'mqtt', 'sqs'], true)) {
@@ -49,15 +49,15 @@ final class ProviderIngressEvent extends CoreModel
         }
 
         return new self(
-            schemaVersion: (string) ($data['schemaVersion'] ?? ''),
-            providerId: (string) ($data['providerId'] ?? ''),
-            transport: (string) ($data['transport'] ?? ''),
-            messageType: (string) ($data['messageType'] ?? ''),
+            schemaVersion: is_string($data['schemaVersion'] ?? null) ? $data['schemaVersion'] : '',
+            providerId: is_string($data['providerId'] ?? null) ? $data['providerId'] : '',
+            transport: is_string($data['transport'] ?? null) ? $data['transport'] : '',
+            messageType: is_string($data['messageType'] ?? null) ? $data['messageType'] : '',
             accountScope: self::nullableString($data['accountScope'] ?? null),
             externalId: self::nullableString($data['externalId'] ?? null),
             eventId: self::nullableString($data['eventId'] ?? null),
             observedAt: self::nullableString($data['observedAt'] ?? null),
-            receivedAt: (string) ($data['receivedAt'] ?? ''),
+            receivedAt: is_string($data['receivedAt'] ?? null) ? $data['receivedAt'] : '',
             payload: $data['payload'],
         );
     }

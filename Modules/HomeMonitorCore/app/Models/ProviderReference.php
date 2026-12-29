@@ -26,9 +26,16 @@ final class ProviderReference extends CoreModel
      */
     public static function fromArray(array $data): self
     {
+        $providerId = $data['providerId'] ?? null;
+        $externalId = $data['externalId'] ?? null;
+
+        if (! is_string($providerId) || ! is_string($externalId)) {
+            throw new InvalidArgumentException('A provider reference requires string providerId and externalId values.');
+        }
+
         return new self(
-            providerId: (string) ($data['providerId'] ?? ''),
-            externalId: (string) ($data['externalId'] ?? ''),
+            providerId: $providerId,
+            externalId: $externalId,
             accountScope: self::nullableString($data['accountScope'] ?? null),
             eventId: self::nullableString($data['eventId'] ?? null),
             sequence: is_string($data['sequence'] ?? null) || is_int($data['sequence'] ?? null)
