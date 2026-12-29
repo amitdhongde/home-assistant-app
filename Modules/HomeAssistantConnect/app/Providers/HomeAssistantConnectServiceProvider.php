@@ -24,6 +24,11 @@ class HomeAssistantConnectServiceProvider extends ModuleServiceProvider
     {
         parent::register();
 
-        $this->app->singleton(HomeAssistantClient::class);
+        $this->app->singleton(
+            HomeAssistantClient::class,
+            fn ($app): HomeAssistantClient => new HomeAssistantClient(
+                $app['config']->get('homeassistantconnect.rest', []),
+            ),
+        );
     }
 }
