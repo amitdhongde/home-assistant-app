@@ -25,16 +25,44 @@ identity, capabilities, measurement quality or source authority.
 
 The module dispatches
 Modules\HomeAssistantConnect\Events\HomeAssistantDataReceivedEvent. Its
-providerEvent property follows the provider-ingress-event JSON Schema in the
-integration-spec directory. Consumers register listeners in their own module
-EventServiceProvider. HomeMonitoringCore interprets the ingress payload and
-applies canonical monitoring rules.
+providerEvent property follows the
+[provider-ingress-event JSON Schema](../../integration-spec/schemas/provider-ingress-event.schema.json).
+Consumers register listeners in their own module EventServiceProvider.
+HomeMonitoringCore interprets the ingress payload and applies canonical
+monitoring rules.
 
 ## Configuration
 
 Module configuration is exposed under homeassistantconnect.*. Credentials
 must be supplied through environment variables or a protected secret store,
 never committed to source control.
+
+| Environment variable | Purpose |
+|---|---|
+| HOMEASSISTANT_ACCOUNT_SCOPE | Non-secret identifier for this HA installation |
+| HA_CONNECT_REST_ENABLED | Enable REST retrieval |
+| HOMEASSISTANT_URL | HA base URL |
+| HOMEASSISTANT_ACCESS_TOKEN | HA access token |
+| HA_CONNECT_REST_TIMEOUT | REST request timeout |
+| HA_CONNECT_REST_VERIFY_SSL | Verify TLS certificates |
+| HA_CONNECT_REST_SNAPSHOT_CHUNK_SIZE | Number of states per snapshot event |
+| HA_CONNECT_WEBSOCKET_ENABLED | Enable the WebSocket worker |
+| HOMEASSISTANT_WEBSOCKET_URL | HA WebSocket URL |
+| HA_CONNECT_WEBSOCKET_RECONNECT_DELAY | Reconnect delay in seconds |
+| HA_CONNECT_MQTT_ENABLED | Enable HA MQTT ingestion |
+| HA_CONNECT_MQTT_HOST / PORT | MQTT broker address |
+| HA_CONNECT_MQTT_USERNAME / PASSWORD | MQTT credentials |
+| HA_CONNECT_MQTT_CLIENT_ID | MQTT subscriber client ID |
+| HA_CONNECT_MQTT_TOPICS | Comma-separated topic subscriptions |
+| HA_CONNECT_MQTT_QOS | Subscription QoS |
+| HA_CONNECT_SQS_ENABLED | Enable inbound SQS consumption |
+| HA_CONNECT_SQS_QUEUE_URL / REGION | External provider queue |
+| HA_CONNECT_SQS_WAIT_TIME_SECONDS | Long-poll wait duration |
+| HA_CONNECT_SQS_MAX_MESSAGES | Maximum messages per receive operation |
+
+AWS authentication for the external provider queue should use the AWS SDK
+credential provider chain or an attached IAM role. Scope permissions to the
+assigned queue and required receive/delete operations.
 
 The inbound SQS provider queue is separate from Laravel's internal queue.
 Laravel may use SQS as its internal queue backend later, but these two message
