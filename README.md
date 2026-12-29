@@ -4,7 +4,7 @@ A self-hosted, read-only monitoring application built with **Laravel 13**. It pr
 
 Home Assistant is the first supported telemetry source, not a required application dependency. Device configuration and automation remain with Home Assistant or the relevant source platform.
 
-> **Project status:** The responsive Home Hub dashboard is implemented as a static preview. Tank values are illustrative and are not live sensor readings. Home Assistant, MQTT, and Google Home connections are not yet wired into the dashboard. The reusable, language-independent Google Home integration is being defined in the [Home Integration Specification](integration-spec/README.md) (draft v0.1.0); it is not yet a working fulfillment implementation.
+> **Project status:** The responsive Home Hub dashboard is implemented as a static preview. Tank values are illustrative and are not live sensor readings. Home Assistant, MQTT, and Google Home connections are not yet wired into the dashboard. The reusable, language-independent Google Home integration is being defined in the [Home Integration Specification](integration-spec/README.md) (draft v0.1.1); it is not yet a working fulfillment implementation.
 
 ## Project goals
 
@@ -133,7 +133,6 @@ The same canonical device model should work for other IoT device categories in t
 | Language/runtime for the current app | PHP 8.3+ |
 | Frontend assets | Vite, Tailwind CSS 4, custom dashboard CSS |
 | IoT device firmware | ESP32 / Arduino framework |
-| Messaging | MQTT / Mosquitto |
 | Automation and device state | Home Assistant or another provider |
 | External messaging | MQTT / Mosquitto initially |
 | Internal asynchronous processing | Laravel Queue (configurable driver) |
