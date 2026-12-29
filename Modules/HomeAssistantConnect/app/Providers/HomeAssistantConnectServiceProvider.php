@@ -3,6 +3,8 @@
 namespace Modules\HomeAssistantConnect\Providers;
 
 use Modules\HomeAssistantConnect\Services\HomeAssistantClient;
+use Modules\HomeAssistantConnect\Services\Mqtt\HomeAssistantMqttClient;
+use Modules\HomeAssistantConnect\Services\WebSocket\HomeAssistantWebSocketClient;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class HomeAssistantConnectServiceProvider extends ModuleServiceProvider
@@ -28,6 +30,22 @@ class HomeAssistantConnectServiceProvider extends ModuleServiceProvider
             HomeAssistantClient::class,
             fn ($app): HomeAssistantClient => new HomeAssistantClient(
                 $app['config']->get('homeassistantconnect.rest', []),
+            ),
+        );
+
+        $this->app->singleton(
+            HomeAssistantMqttClient::class,
+            fn ($app): HomeAssistantMqttClient => new HomeAssistantMqttClient(
+                $app['config']->get('homeassistantconnect.mqtt', []),
+                $app->make(\Modules\HomeAssistantConnect\Services\Mqtt\HomeAssistantMqttMessageHandler::class),
+            ),
+        );
+
+        $this->app->singleton(
+            HomeAssistantWebSocketClient::class,
+            fn ($app): HomeAssistantWebSocketClient => new HomeAssistantWebSocketClient(
+                $app['config']->get('homeassistantconnect.websocket', []),
+                $app->make(\Modules\HomeAssistantConnect\Services\WebSocket\HomeAssistantWebSocketMessageHandler::class),
             ),
         );
     }
