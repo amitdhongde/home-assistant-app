@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Http;
 use Modules\HomeAssistantConnect\Events\HomeAssistantDataReceivedEvent;
 use Modules\HomeAssistantConnect\Exceptions\EntityException;
 use Modules\HomeAssistantConnect\Exceptions\HomeAssistantConnectException;
+use Modules\HomeAssistantConnect\Exceptions\HomeAssistantConfigurationException;
 use Modules\HomeAssistantConnect\Exceptions\UnauthorizedException;
 use Modules\HomeAssistantConnect\Services\HomeAssistantClient;
 use Modules\HomeAssistantConnect\Services\Rest\HomeAssistantRestApiService;
