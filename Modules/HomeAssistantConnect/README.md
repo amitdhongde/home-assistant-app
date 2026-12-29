@@ -90,6 +90,7 @@ Non-success HTTP responses are translated as follows:
 
 - HTTP 400 becomes EntityException (status 400).
 - HTTP 401 becomes UnauthorizedException (status 401).
+- Missing REST base URL or access token becomes HomeAssistantConfigurationException (status 500).
 - Other HTTP errors become HomeAssistantConnectException with the received
   HTTP status code preserved.
 - Calling the REST client while the REST transport is disabled also raises
