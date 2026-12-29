@@ -1,4 +1,5 @@
 {
     "Monitoring": true,
-    "HomeAssistantConnect": true
+    "HomeAssistantConnect": true,
+    "HomeMonitorCore": true
 }

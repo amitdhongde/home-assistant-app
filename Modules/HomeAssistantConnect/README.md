@@ -51,8 +51,8 @@ Modules\HomeAssistantConnect\Events\HomeAssistantDataReceivedEvent. Its
 providerEvent property follows the
 [provider-ingress-event JSON Schema](../../integration-spec/schemas/provider-ingress-event.schema.json).
 Consumers register listeners in their own module EventServiceProvider.
-HomeMonitoringCore interprets the ingress payload and applies canonical
-monitoring rules.
+HomeMonitorCore accepts the envelope as a typed ProviderIngressEvent; canonical
+device mapping, measurement validation and source resolution remain core work.
 
 ## Configuration
 
@@ -94,7 +94,7 @@ assigned queue and required receive/delete operations.
 
 The inbound SQS provider queue is separate from Laravel's internal queue.
 Laravel may use SQS as its internal queue backend later, but these two message
-flows have different purposes and contracts.
+flows have different purposes and responsibilities.
 
 ## Transport clients and worker lifecycle
 

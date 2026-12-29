@@ -1,0 +1,19 @@
+<?php
+
+namespace Modules\HomeMonitorCore\Events;
+
+use Illuminate\Foundation\Events\Dispatchable;
+use Modules\HomeMonitorCore\Models\ProviderIngressEvent;
+
+/**
+ * Published after an ingress envelope has been parsed into its typed model.
+ */
+final class ProviderIngressAcceptedEvent
+{
+    use Dispatchable;
+
+    public function __construct(
+        public readonly ProviderIngressEvent $providerEvent,
+    ) {
+    }
+}

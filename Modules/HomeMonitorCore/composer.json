@@ -1,0 +1,15 @@
+{
+    "name": "home-monitoring/home-monitor-core",
+    "description": "Provider-independent canonical models and ingress processing for Home Monitoring.",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Modules\\HomeMonitorCore\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\HomeMonitorCore\\Tests\\": "tests/"
+        }
+    }
+}
