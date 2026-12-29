@@ -6,6 +6,14 @@ Specification: 0.1.0
 
 The runtime is the executable host around the language-neutral core and adapters. It supplies infrastructure without changing the canonical model or provider/destination contracts.
 
+## Home Monitoring deployment profile
+
+The Home Monitoring App uses a broker-first production ingress path. Providers publish selected telemetry to a message broker; the application consumes those messages and dispatches internal processing. The normal production monitoring path MUST NOT require direct API access from the application to Home Assistant.
+
+Home Monitoring App, Home Assistant, the message broker and the application database are independently deployable systems. The application database is outside the application's container lifecycle. The Home Monitoring App is containerized, with web, transport-consumer, queue-worker and scheduler processes independently manageable. Network segmentation and least-privilege flows are described in [the Home Monitoring App architecture](../../architecture/README.md).
+
+This deployment profile does not change the Google Cloud-to-cloud public HTTPS requirements below. A Google fulfillment endpoint may be deployed separately from the local read-only monitoring interface.
+
 ## Required runtime ports
 
 | Port | Responsibility |
