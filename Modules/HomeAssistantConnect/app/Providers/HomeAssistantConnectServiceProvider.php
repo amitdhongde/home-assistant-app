@@ -2,6 +2,7 @@
 
 namespace Modules\HomeAssistantConnect\Providers;
 
+use Modules\HomeAssistantConnect\Services\HomeAssistantClient;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class HomeAssistantConnectServiceProvider extends ModuleServiceProvider
@@ -18,4 +19,11 @@ class HomeAssistantConnectServiceProvider extends ModuleServiceProvider
     protected array $providers = [
         EventServiceProvider::class,
     ];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(HomeAssistantClient::class);
+    }
 }
