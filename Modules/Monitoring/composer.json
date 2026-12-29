@@ -1,0 +1,17 @@
+{
+    "name": "home-monitoring/monitoring",
+    "description": "Monitoring domain module for Home Monitoring App.",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Monitoring\\": "app/",
+            "Modules\\Monitoring\\Database\\Factories\\": "database/factories/",
+            "Modules\\Monitoring\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Monitoring\\Tests\\": "tests/"
+        }
+    }
+}
