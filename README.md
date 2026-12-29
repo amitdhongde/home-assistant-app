@@ -1,16 +1,16 @@
-# Home Assistant App
+# Home Monitoring App
 
-A self-hosted home automation portal built with **Laravel 13**. It brings together home services, IoT devices, water-tank monitoring, and integrations with platforms such as Home Assistant and Google Home.
+A self-hosted, read-only monitoring application built with **Laravel 13**. It presents devices, measurements, availability and history from independent home-automation and telemetry sources.
 
-This application complements Home Assistant; it is not intended to replace Home Assistant's automation engine.
+Home Assistant is the first supported telemetry source, not a required application dependency. Device configuration and automation remain with Home Assistant or the relevant source platform.
 
 > **Project status:** The responsive Home Hub dashboard is implemented as a static preview. Tank values are illustrative and are not live sensor readings. Home Assistant, MQTT, and Google Home connections are not yet wired into the dashboard. The reusable, language-independent Google Home integration is being defined in the [Home Integration Specification](integration-spec/README.md) (draft v0.1.0); it is not yet a working fulfillment implementation.
 
 ## Project goals
 
 - Provide a responsive home portal for accessing and monitoring home services.
-- Integrate with **Home Assistant** as an automation and device-state source.
-- Integrate with **MQTT** for IoT telemetry and event-driven updates.
+- Consume telemetry exported by **Home Assistant** and other providers through a message transport.
+- Use **MQTT / Mosquitto** as the initial external messaging boundary.
 - Support the Water Tank Monitor project, including multiple tanks and their measurements.
 - Define a reusable, provider-independent integration framework for exposing supported devices and capabilities to **Google Home**.
 - Keep the core integration contracts independent of programming language, framework, and hosting environment.
@@ -44,25 +44,29 @@ These pages share a standalone authentication layout and generic Home Hub showca
 
 ## Architecture direction
 
-The intended data flow separates data providers, the canonical device model, and destination integrations:
+Home Monitoring App is designed to be independent of Home Assistant and other individual providers. The production telemetry path is broker-first:
 
 ~~~mermaid
 flowchart TD
-    ESP[ESP32 / IoT Devices] --> MQTT[MQTT Broker]
-    MQTT --> MQA[MQTT Provider Adapter]
-    HA[Home Assistant] --> HAA[Home Assistant Provider Adapter]
-
-    MQA --> CORE[Canonical Integration Core]
-    HAA --> CORE
-
-    CORE --> PORTAL[Laravel Home Portal]
-    CORE --> GH[Google Home Cloud-to-cloud Adapter]
-    GH --> GOOGLE[Google Home / Google Assistant]
+    Sources[Home Assistant / ESPHome / MQTT devices / Other providers]
+    Sources -->|Publish telemetry| Broker[Mosquitto MQTT broker]
+    Broker -->|Subscribe| Consumer[Laravel MQTT consumer]
+    Consumer --> Queue[Laravel Queue]
+    Queue --> Core[Canonical processing]
+    Core --> DB[(Independently managed database)]
+    DB --> App[Home Monitoring App]
+    Core --> Google[Optional Google Home destination adapter]
 ~~~
 
-The canonical core is intended to normalize device identity, capabilities, measurements, availability, timestamps, data quality, and source provenance. Provider adapters translate Home Assistant and MQTT data into that model. Destination adapters translate the canonical model into destination-specific protocols.
+The canonical core normalizes device identity, capabilities, measurements, availability, timestamps, data quality and source provenance. Provider adapters translate source-specific messages into that model. Destination adapters translate the canonical model into destination-specific protocols.
 
-This separation is important: Google-specific protocol logic should not be embedded in MQTT topic handling or Home Assistant entity lookups.
+Home Monitoring App does not call Home Assistant REST or WebSocket APIs in its normal production monitoring path. Home Assistant publishes selected telemetry to Mosquitto; the application subscribes using a separate, read-only broker identity. The application does not publish commands back to Home Assistant.
+
+Home Assistant, Mosquitto, Home Monitoring App and the application database have independent deployment and lifecycle boundaries. The target deployment supports separate VLANs/network zones and default-deny inter-zone access. Docker Compose is the initial deployment approach for the application; Laravel Queue abstracts the internal processing backend.
+
+This separation is important: Google-specific protocol logic must not be embedded in MQTT topic handling or Home Assistant entity lookups.
+
+See the [Home Monitoring App Architecture](architecture/README.md) for accepted decisions, telemetry contracts, messaging topology and implementation roadmap.
 
 ## Google Home Integration Specification
 
@@ -130,10 +134,13 @@ The same canonical device model should work for other IoT device categories in t
 | Frontend assets | Vite, Tailwind CSS 4, custom dashboard CSS |
 | IoT device firmware | ESP32 / Arduino framework |
 | Messaging | MQTT / Mosquitto |
-| Automation and device state | Home Assistant |
-| Google integration | Google Home Cloud-to-cloud |
+| Automation and device state | Home Assistant or another provider |
+| External messaging | MQTT / Mosquitto initially |
+| Internal asynchronous processing | Laravel Queue (configurable driver) |
+| Application deployment | Docker Compose; independently deployable |
+| Persistence | Independently managed database |
+| Google integration | Optional Google Home Cloud-to-cloud destination |
 | Integration specification | Language-independent JSON Schemas and contracts |
-| Hosting | Undecided for Google fulfillment |
 
 The integration specification does not prescribe PHP, Node.js, Python, or any other implementation language. The Laravel application itself remains a PHP application.
 
@@ -231,6 +238,11 @@ See [TODO.md](TODO.md) for intentionally deferred work. In particular, the dashb
 
 ## Documentation
 
+- [Home Monitoring App architecture](architecture/README.md)
+- [Architecture decisions](architecture/decisions/)
+- [Telemetry message contract](architecture/telemetry-contract.md)
+- [Messaging and network topology](architecture/messaging-topology.md)
+- [Implementation roadmap](architecture/roadmap.md)
 - [Integration specification overview](integration-spec/README.md)
 - [Architecture](integration-spec/architecture/overview.md)
 - [Provider contract](integration-spec/contracts/provider-contract.md)
