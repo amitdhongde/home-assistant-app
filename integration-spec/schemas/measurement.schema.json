@@ -55,6 +55,7 @@
         "required": ["capabilityId", "quality"]
       },
       "then": {
+        "required": ["unit"],
         "properties": {
           "value": { "type": "number", "minimum": 0, "maximum": 100 },
           "unit": { "const": "%" }
