@@ -6,6 +6,9 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Modules\HomeAssistantConnect\Events\HomeAssistantDataReceivedEvent;
+use Modules\HomeAssistantConnect\Exceptions\EntityException;
+use Modules\HomeAssistantConnect\Exceptions\HomeAssistantConnectException;
+use Modules\HomeAssistantConnect\Exceptions\UnauthorizedException;
 use Modules\HomeAssistantConnect\Services\HomeAssistantClient;
 use Modules\HomeAssistantConnect\Services\Rest\HomeAssistantRestApiService;
 use Tests\TestCase;
@@ -34,9 +37,8 @@ class HomeAssistantRestApiServiceTest extends TestCase
             ],
         ];
 
-        config()->set('homeassistantconnect.rest.enabled', true);
-        config()->set('homeassistantconnect.rest.base_url', 'http://ha.example.test');
-        config()->set('homeassistantconnect.rest.access_token', 'test-token');
+        $this->configureHomeAssistantRest();
+
         config()->set('homeassistantconnect.rest.snapshot_chunk_size', 50);
         config()->set('homeassistantconnect.account_scope', 'household-primary');
 
@@ -78,9 +80,7 @@ class HomeAssistantRestApiServiceTest extends TestCase
             ],
         ];
 
-        config()->set('homeassistantconnect.rest.enabled', true);
-        config()->set('homeassistantconnect.rest.base_url', 'http://ha.example.test');
-        config()->set('homeassistantconnect.rest.access_token', 'test-token');
+        $this->configureHomeAssistantRest();
         config()->set('homeassistantconnect.account_scope', 'household-primary');
 
         Http::fake([
@@ -111,9 +111,7 @@ class HomeAssistantRestApiServiceTest extends TestCase
 
     public function test_it_publishes_an_empty_snapshot_when_no_states_exist(): void
     {
-        config()->set('homeassistantconnect.rest.enabled', true);
-        config()->set('homeassistantconnect.rest.base_url', 'http://ha.example.test');
-        config()->set('homeassistantconnect.rest.access_token', 'test-token');
+        $this->configureHomeAssistantRest();
 
         Http::fake([
             'http://ha.example.test/api/states' => Http::response([], 200),
@@ -128,5 +126,88 @@ class HomeAssistantRestApiServiceTest extends TestCase
                 $event->providerEvent['messageType'] === 'states.snapshot'
                 && $event->providerEvent['payload']['states'] === [],
         );
+    }
+
+    public function test_it_maps_http_400_to_entity_exception(): void
+    {
+        $this->configureHomeAssistantRest();
+
+        Http::fake([
+            'http://ha.example.test/api/states' => Http::response(
+                ['message' => 'Invalid entity request.'],
+                400,
+            ),
+        ]);
+
+        try {
+            app(HomeAssistantRestApiService::class)->retrieveStates();
+            $this->fail('Expected an EntityException to be thrown.');
+        } catch (EntityException $exception) {
+            $this->assertSame(400, $exception->getStatusCode());
+            $this->assertSame('Invalid entity request.', $exception->getMessage());
+        }
+    }
+
+    public function test_it_maps_http_401_to_unauthorized_exception(): void
+    {
+        $this->configureHomeAssistantRest();
+
+        Http::fake([
+            'http://ha.example.test/api/states' => Http::response(
+                ['message' => 'Invalid access token.'],
+                401,
+            ),
+        ]);
+
+        try {
+            app(HomeAssistantRestApiService::class)->retrieveStates();
+            $this->fail('Expected an UnauthorizedException to be thrown.');
+        } catch (UnauthorizedException $exception) {
+            $this->assertSame(401, $exception->getStatusCode());
+            $this->assertSame('Invalid access token.', $exception->getMessage());
+        }
+    }
+
+    public function test_it_uses_received_http_status_for_other_errors(): void
+    {
+        $this->configureHomeAssistantRest();
+
+        Http::fake([
+            'http://ha.example.test/api/states' => Http::response(
+                ['message' => 'Home Assistant is unavailable.'],
+                503,
+            ),
+        ]);
+
+        try {
+            app(HomeAssistantRestApiService::class)->retrieveStates();
+            $this->fail('Expected a HomeAssistantConnectException to be thrown.');
+        } catch (HomeAssistantConnectException $exception) {
+            $this->assertSame(503, $exception->getStatusCode());
+            $this->assertSame('Home Assistant is unavailable.', $exception->getMessage());
+        }
+    }
+
+    public function test_it_throws_unauthorized_exception_when_rest_transport_is_disabled(): void
+    {
+        config()->set('homeassistantconnect.rest.enabled', false);
+
+        try {
+            app(HomeAssistantClient::class)->get('/api/states');
+            $this->fail('Expected an UnauthorizedException to be thrown.');
+        } catch (UnauthorizedException $exception) {
+            $this->assertSame(401, $exception->getStatusCode());
+            $this->assertSame(
+                'The Home Assistant REST transport is disabled.',
+                $exception->getMessage(),
+            );
+        }
+    }
+
+    private function configureHomeAssistantRest(): void
+    {
+        config()->set('homeassistantconnect.rest.enabled', true);
+        config()->set('homeassistantconnect.rest.base_url', 'http://ha.example.test');
+        config()->set('homeassistantconnect.rest.access_token', 'test-token');
     }
 }
