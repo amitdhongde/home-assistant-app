@@ -1,6 +1,6 @@
 # Google Home Cloud-to-cloud Destination Contract
 
-Specification: 0.1.0  
+Specification: 0.1.1  
 External protocol: Google Home Cloud-to-cloud
 
 This document defines the destination adapter boundary. Google protocol details MUST remain outside the canonical core and provider adapters.
