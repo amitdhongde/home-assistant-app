@@ -11,11 +11,12 @@ use Tests\TestCase;
 
 class HomeAssistantTransportHandlersTest extends TestCase
 {
-    public function test_websocket_messages_are_published_without_domain_interpretation(): void
+    public function test_websocket_messages_are_published_without_using_subscription_id_as_event_id(): void
     {
         Event::fake();
 
         app(HomeAssistantWebSocketMessageHandler::class)->handle([
+            'id' => 14,
             'type' => 'event',
             'event' => [
                 'event_type' => 'state_changed',
@@ -30,6 +31,7 @@ class HomeAssistantTransportHandlersTest extends TestCase
                 $event->providerEvent['transport'] === 'websocket'
                 && $event->providerEvent['messageType'] === 'state_changed'
                 && $event->providerEvent['externalId'] === 'sensor.parking_drinking_tank_level'
+                && $event->providerEvent['eventId'] === null
                 && $event->providerEvent['observedAt'] === '2026-12-29T10:00:00+00:00',
         );
     }
