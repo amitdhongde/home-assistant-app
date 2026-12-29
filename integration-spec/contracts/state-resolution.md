@@ -1,6 +1,6 @@
 # State Resolution and Measurement Quality
 
-Specification: 0.1.0
+Specification: 0.1.1
 
 ## Why resolution is explicit
 
