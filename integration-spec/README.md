@@ -6,6 +6,8 @@ Scope: Language-independent contracts for connecting device-state providers to G
 
 This directory defines interoperable contracts. It is not a runtime implementation and does not add dependencies to the Laravel application.
 
+The Home Monitoring App production profile uses brokered, push-based telemetry ingestion. Home Assistant exports selected data through MQTT; the application does not call Home Assistant REST or WebSocket APIs in its normal production monitoring path. Provider and transport contracts remain independent of that deployment choice. See [Home Monitoring App Architecture](../architecture/README.md).
+
 ## Goals
 
 - Keep the canonical device model independent of providers and destination protocols.
