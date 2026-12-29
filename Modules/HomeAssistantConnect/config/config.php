@@ -15,6 +15,9 @@ return [
     'websocket' => [
         'enabled' => env('HA_CONNECT_WEBSOCKET_ENABLED', false),
         'url' => env('HOMEASSISTANT_WEBSOCKET_URL'),
+        'access_token' => env('HOMEASSISTANT_ACCESS_TOKEN'),
+        'connect_timeout_seconds' => (int) env('HA_CONNECT_WEBSOCKET_CONNECT_TIMEOUT', 15),
+        'verify_ssl' => (bool) env('HA_CONNECT_WEBSOCKET_VERIFY_SSL', true),
         'reconnect_delay_seconds' => (int) env('HA_CONNECT_WEBSOCKET_RECONNECT_DELAY', 5),
     ],
 
@@ -27,6 +30,9 @@ return [
         'client_id' => env('HA_CONNECT_MQTT_CLIENT_ID', 'homeassistant-connect'),
         'topics' => array_filter(array_map('trim', explode(',', (string) env('HA_CONNECT_MQTT_TOPICS', '')))),
         'qos' => (int) env('HA_CONNECT_MQTT_QOS', 1),
+        'connect_timeout_seconds' => (int) env('HA_CONNECT_MQTT_CONNECT_TIMEOUT', 10),
+        'keep_alive_interval_seconds' => (int) env('HA_CONNECT_MQTT_KEEP_ALIVE_INTERVAL', 10),
+        'use_tls' => (bool) env('HA_CONNECT_MQTT_USE_TLS', false),
     ],
 
     /*
