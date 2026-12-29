@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:home-integration:schema:device:0.1.0",
+  "title": "Canonical Device",
+  "description": "Provider-independent device identity and declared capabilities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "deviceType", "capabilities", "providerReferences"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$",
+      "description": "Stable canonical identifier within the tenant namespace."
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "uniqueItems": true,
+      "default": []
+    },
+    "deviceType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Canonical type, not a Google device type."
+    },
+    "room": { "type": ["string", "null"], "maxLength": 100 },
+    "manufacturer": { "type": ["string", "null"], "maxLength": 160 },
+    "model": { "type": ["string", "null"], "maxLength": 160 },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9_]*)+$",
+        "maxLength": 120
+      }
+    },
+    "providerReferences": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["providerId", "externalId"],
+        "properties": {
+          "providerId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+          "externalId": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "accountScope": {
+            "type": ["string", "null"],
+            "maxLength": 200,
+            "description": "Opaque, non-secret provider account/tenant scope identifier."
+          }
+        }
+      },
+      "description": "Provider-specific references. One device may have several references."
+    },
+    "metadata": { "type": "object", "additionalProperties": true, "default": {} },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

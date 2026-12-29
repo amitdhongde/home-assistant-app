@@ -72,6 +72,46 @@
             font-size: 13px;
         }
 
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sign-in-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 40px;
+            padding: 0 15px;
+            border: 1px solid rgba(96,165,250,.35);
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(37,99,235,.24), rgba(6,182,212,.16));
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 650;
+            white-space: nowrap;
+            transition: background .2s, border-color .2s, transform .2s;
+        }
+
+        .sign-in-link:hover {
+            transform: translateY(-1px);
+            border-color: rgba(34,211,238,.7);
+            background: linear-gradient(135deg, rgba(37,99,235,.38), rgba(6,182,212,.25));
+        }
+
+        .sign-in-link:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        .sign-in-link svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+        }
+
         .hero {
             padding: 65px 0 45px;
             display: flex;
@@ -243,9 +283,37 @@
         }
 
         @media(max-width: 480px) {
+            header {
+                height: auto;
+                min-height: 78px;
+                flex-wrap: wrap;
+                padding: 12px 0;
+                row-gap: 12px;
+            }
+
+            .header-actions {
+                gap: 10px;
+            }
+
+            .header-right {
+                font-size: 11px;
+                text-align: right;
+            }
+
+            .sign-in-link {
+                min-height: 36px;
+                gap: 6px;
+                padding: 0 11px;
+                font-size: 12px;
+            }
+
+            .sign-in-link svg {
+                width: 15px;
+                height: 15px;
+            }
+
             .hero-icon { display: none; }
             .grid { grid-template-columns: 1fr; }
-            .header-right { font-size: 11px; }
             .card { min-height: 160px; }
         }
     </style>
@@ -261,8 +329,21 @@
             <span>Home Assistant</span>
         </div>
 
-        <div class="header-right" id="clock">
-            Your Smart Home
+        <div class="header-actions">
+            <div class="header-right" id="clock">
+                Your Smart Home
+            </div>
+
+            @if (Route::has('login') && !auth()->check())
+                <a href="{{ route('login') }}" class="sign-in-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M10 17l5-5-5-5"></path>
+                        <path d="M15 12H3"></path>
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                    </svg>
+                    <span>Sign In</span>
+                </a>
+            @endif
         </div>
     </header>
 

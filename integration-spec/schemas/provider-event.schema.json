@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:home-integration:schema:provider-event:0.1.0",
+  "title": "Normalized Provider Event",
+  "description": "Provider-neutral event envelope emitted by a provider adapter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "providerId", "externalId", "eventType", "receivedAt", "payload"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "eventId": { "type": ["string", "null"], "maxLength": 200 },
+    "providerId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "externalId": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "measurement.changed",
+        "availability.changed",
+        "metadata.changed",
+        "device.removed",
+        "provider.health.changed"
+      ]
+    },
+    "observedAt": { "type": ["string", "null"], "format": "date-time" },
+    "receivedAt": { "type": "string", "format": "date-time" },
+    "sequence": { "type": ["string", "integer", "null"] },
+    "payload": { "type": "object" }
+  }
+}

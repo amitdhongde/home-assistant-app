@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:home-integration:schema:capability-registry:0.1.0",
+  "title": "Capability Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "googleMappingStatuses", "capabilities"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "googleMappingStatuses": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["supported_mapping", "requires_review", "internal_only", "unsupported"]
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "urn:home-integration:schema:capability:0.1.0"
+      }
+    }
+  }
+}
