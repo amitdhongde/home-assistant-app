@@ -8,8 +8,7 @@ monitoring-domain persistence.
 
 Each transport is independently enabled through configuration:
 
-- REST API retrieves current entity states from GET /api/states and publishes
-  bounded snapshot events.
+- REST API retrieves current states, event types, history and logbook entries.
 - WebSocket connects to Home Assistant, authenticates, and subscribes to events.
 - MQTT connects to the configured broker, subscribes to configured Home Assistant topics,
   and forwards received messages.
@@ -20,6 +19,30 @@ All transports publish the same event envelope. receivedAt is assigned by this
 application. observedAt is populated only when the source supplies an actual
 observation/event timestamp. The module does not infer canonical device
 identity, capabilities, measurement quality or source authority.
+
+## Response models
+
+The Models namespace contains immutable DTO-style response models, not Eloquent
+models. They preserve the original response arrays through toArray() and
+JsonSerializable while exposing commonly used fields as typed properties.
+
+- Entity and Sensor map Home Assistant's compact
+  config/entity_registry/list_for_display response. Sensor is a specialised
+  Entity model and exposes the sensor display precision.
+- State maps a current entity state.
+- Event maps either a WebSocket event message or an event type/listener-count row.
+- HistoryState maps an item within the entity-grouped history response.
+- LogbookEntry maps a logbook row while retaining additional provider fields.
+
+HomeAssistantRestApiService returns arrays of these response models for list
+operations and a single State for single-entity retrieval. History remains
+grouped by entity to preserve Home Assistant's response structure. Published
+state snapshots are converted back to their original arrays so the ingress
+envelope remains provider-native.
+
+Entity registry response mapping is available on Entity, but the current
+WebSocket client does not yet issue registry commands. The full registry
+retrieval workflow remains a separate follow-up.
 
 ## Event contract
 
@@ -71,7 +94,7 @@ assigned queue and required receive/delete operations.
 
 The inbound SQS provider queue is separate from Laravel's internal queue.
 Laravel may use SQS as its internal queue backend later, but these two message
-flows have different contracts and responsibilities.
+flows have different purposes and contracts.
 
 ## Transport clients and worker lifecycle
 
@@ -96,7 +119,6 @@ workers remain separate from the provider-independent monitoring core.
 No Home Assistant command or configuration endpoints are implemented. This
 module is for read-only data retrieval and event publication.
 
-
 ## REST client and exceptions
 
 HomeAssistantClient is registered as a singleton and centralizes the Home
@@ -113,10 +135,5 @@ Non-success HTTP responses are translated as follows:
 - Calling the REST client while the REST transport is disabled also raises
   UnauthorizedException (status 401).
 
-HomeAssistantRestApiService delegates state retrieval to this client and
-publishes successful results through HomeAssistantEventPublisher.
-
-All three client singletons receive their respective `homeassistantconnect.rest`,
-`homeassistantconnect.mqtt`, or `homeassistantconnect.websocket` configuration
-from the module service provider at resolution time. Clients do not read Laravel
-configuration directly; connection settings and enabled state are constructor-injected.
+HomeAssistantRestApiService maps response arrays into typed response models
+and publishes current-state snapshots through HomeAssistantEventPublisher.

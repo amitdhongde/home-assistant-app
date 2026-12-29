@@ -10,6 +10,10 @@ use Modules\HomeAssistantConnect\Exceptions\EntityException;
 use Modules\HomeAssistantConnect\Exceptions\HomeAssistantConnectException;
 use Modules\HomeAssistantConnect\Exceptions\HomeAssistantConfigurationException;
 use Modules\HomeAssistantConnect\Exceptions\UnauthorizedException;
+use Modules\HomeAssistantConnect\Models\Event as HomeAssistantEvent;
+use Modules\HomeAssistantConnect\Models\HistoryState;
+use Modules\HomeAssistantConnect\Models\LogbookEntry;
+use Modules\HomeAssistantConnect\Models\State;
 use Modules\HomeAssistantConnect\Services\HomeAssistantClient;
 use Modules\HomeAssistantConnect\Services\Rest\HomeAssistantRestApiService;
 use Tests\TestCase;
@@ -24,7 +28,7 @@ class HomeAssistantRestApiServiceTest extends TestCase
         );
     }
 
-    public function test_it_retrieves_states_and_publishes_a_snapshot_event(): void
+    public function test_it_retrieves_states_as_models_and_publishes_a_snapshot_event(): void
     {
         $states = [
             [
@@ -50,7 +54,9 @@ class HomeAssistantRestApiServiceTest extends TestCase
 
         $result = app(HomeAssistantRestApiService::class)->retrieveAndPublishStates();
 
-        $this->assertSame($states, $result);
+        $this->assertCount(1, $result);
+        $this->assertInstanceOf(State::class, $result[0]);
+        $this->assertSame($states[0], $result[0]->toArray());
 
         Http::assertSent(function (Request $request): bool {
             return $request->url() === 'http://ha.example.test/api/states'
@@ -68,7 +74,7 @@ class HomeAssistantRestApiServiceTest extends TestCase
         );
     }
 
-    public function test_it_retrieves_and_publishes_a_single_entity_state(): void
+    public function test_it_retrieves_and_publishes_a_single_entity_state_model(): void
     {
         $entityId = 'sensor.parking_water_tank_water_distance';
         $state = [
@@ -92,7 +98,8 @@ class HomeAssistantRestApiServiceTest extends TestCase
         $result = app(HomeAssistantRestApiService::class)
             ->retrieveAndPublishState($entityId);
 
-        $this->assertSame($state, $result);
+        $this->assertInstanceOf(State::class, $result);
+        $this->assertSame($state, $result->toArray());
 
         Http::assertSent(function (Request $request) use ($entityId): bool {
             return $request->url() === 'http://ha.example.test/api/states/' . $entityId
@@ -108,6 +115,81 @@ class HomeAssistantRestApiServiceTest extends TestCase
                 && $event->providerEvent['accountScope'] === 'household-primary'
                 && $event->providerEvent['payload']['states'] === [$state],
         );
+    }
+
+    public function test_it_retrieves_event_types_as_event_models(): void
+    {
+        $this->configureHomeAssistantRest();
+
+        Http::fake([
+            'http://ha.example.test/api/events' => Http::response([
+                ['event' => 'state_changed', 'listener_count' => 2],
+            ], 200),
+        ]);
+
+        $events = app(HomeAssistantRestApiService::class)->retrieveEvents();
+
+        $this->assertCount(1, $events);
+        $this->assertInstanceOf(HomeAssistantEvent::class, $events[0]);
+        $this->assertSame('state_changed', $events[0]->eventType);
+        $this->assertSame(2, $events[0]->listenerCount);
+    }
+
+    public function test_it_retrieves_history_as_entity_grouped_history_state_models(): void
+    {
+        $this->configureHomeAssistantRest();
+
+        Http::fake([
+            'http://ha.example.test/api/history/period*' => Http::response([
+                [
+                    ['entity_id' => 'sensor.tank_distance', 'state' => '30.0', 'last_changed' => '2026-12-29T23:00:00+00:00'],
+                    ['state' => '29.0', 'last_changed' => '2026-12-29T23:30:00+00:00'],
+                ],
+            ], 200),
+        ]);
+
+        $history = app(HomeAssistantRestApiService::class)->retrieveHistory(
+            ['sensor.tank_distance'],
+        );
+
+        $this->assertCount(1, $history);
+        $this->assertCount(2, $history[0]);
+        $this->assertInstanceOf(HistoryState::class, $history[0][0]);
+        $this->assertSame('sensor.tank_distance', $history[0][1]->entityId);
+    }
+
+    public function test_it_retrieves_logbook_entries_as_models(): void
+    {
+        $this->configureHomeAssistantRest();
+
+        Http::fake([
+            'http://ha.example.test/api/logbook*' => Http::response([
+                [
+                    'when' => '2026-12-30T00:00:00+00:00',
+                    'name' => 'Tank distance',
+                    'message' => 'changed to 29.22 cm',
+                    'domain' => 'sensor',
+                    'entity_id' => 'sensor.tank_distance',
+                ],
+            ], 200),
+        ]);
+
+        $entries = app(HomeAssistantRestApiService::class)->retrieveLogbook(
+            entityIds: ['sensor.tank_distance'],
+        );
+
+        $this->assertCount(1, $entries);
+        $this->assertInstanceOf(LogbookEntry::class, $entries[0]);
+        $this->assertSame('sensor.tank_distance', $entries[0]->entityId);
+    }
+
+    public function test_it_rejects_history_requests_without_entity_ids(): void
+    {
+        $this->configureHomeAssistantRest();
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        app(HomeAssistantRestApiService::class)->retrieveHistory([]);
     }
 
     public function test_it_publishes_an_empty_snapshot_when_no_states_exist(): void
@@ -188,7 +270,6 @@ class HomeAssistantRestApiServiceTest extends TestCase
             $this->assertSame('Home Assistant is unavailable.', $exception->getMessage());
         }
     }
-
 
     public function test_it_throws_configuration_exception_when_base_url_is_missing(): void
     {

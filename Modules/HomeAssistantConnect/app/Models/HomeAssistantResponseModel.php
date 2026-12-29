@@ -1,0 +1,38 @@
+<?php
+
+namespace Modules\HomeAssistantConnect\Models;
+
+use JsonSerializable;
+
+/**
+ * Base class for immutable Home Assistant API response DTOs.
+ *
+ * These are response models, not Eloquent models. The original response
+ * fields are retained so provider-specific data is not lost during mapping.
+ */
+abstract class HomeAssistantResponseModel implements JsonSerializable
+{
+    /**
+     * @param array<string, mixed> $raw
+     */
+    protected function __construct(
+        protected readonly array $raw,
+    ) {
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return $this->raw;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
+    }
+}
