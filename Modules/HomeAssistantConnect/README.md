@@ -97,3 +97,8 @@ Non-success HTTP responses are translated as follows:
 
 HomeAssistantRestApiService delegates state retrieval to this client and
 publishes successful results through HomeAssistantEventPublisher.
+
+The HomeAssistantClient singleton receives the `homeassistantconnect.rest`
+configuration from the module service provider at resolution time. The client
+does not read Laravel configuration directly; its connection settings and
+REST-enabled state are constructor-injected.
