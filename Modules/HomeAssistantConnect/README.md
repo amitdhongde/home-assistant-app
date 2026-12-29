@@ -10,9 +10,9 @@ Each transport is independently enabled through configuration:
 
 - REST API retrieves current entity states from GET /api/states and publishes
   bounded snapshot events.
-- WebSocket accepts messages from a long-running Home Assistant WebSocket
-  worker and publishes them.
-- MQTT accepts messages from an MQTT subscriber for Home Assistant topics.
+- WebSocket connects to Home Assistant, authenticates, and subscribes to events.
+- MQTT connects to the configured broker, subscribes to configured Home Assistant topics,
+  and forwards received messages.
 - AWS SQS accepts messages received from an external SQS queue populated by
   a publisher or bridge forwarding Home Assistant data.
 
@@ -48,7 +48,6 @@ never committed to source control.
 | HA_CONNECT_REST_SNAPSHOT_CHUNK_SIZE | Number of states per snapshot event |
 | HA_CONNECT_WEBSOCKET_ENABLED | Enable the WebSocket transport |
 | HOMEASSISTANT_WEBSOCKET_URL | HA WebSocket URL, normally ws(s)://host:port/api/websocket |
-| HOMEASSISTANT_ACCESS_TOKEN | Shared long-lived token used by REST and WebSocket |
 | HA_CONNECT_WEBSOCKET_CONNECT_TIMEOUT | WebSocket handshake timeout |
 | HA_CONNECT_WEBSOCKET_VERIFY_SSL | Verify WSS certificates |
 | HA_CONNECT_WEBSOCKET_RECONNECT_DELAY | Reconnect delay exposed to the supervising worker |
