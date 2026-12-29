@@ -6,6 +6,14 @@ Specification: 0.1.0
 
 A provider adapter translates one external source into canonical devices, measurements, availability, and events. The contract is language-neutral; implementations may expose operations as methods, messages, callbacks, or an equivalent transport.
 
+## Push-based provider profile
+
+A provider MAY deliver data by publishing messages to a broker rather than accepting polling requests from the runtime. The provider adapter then consumes the delivered messages, validates provider identity and payloads, and maps them into canonical events and snapshots.
+
+For the Home Monitoring App production profile, Home Assistant is a push-based provider: it publishes selected telemetry to Mosquitto, and the application consumes it. The application MUST NOT call Home Assistant REST or WebSocket APIs as a fallback for normal production monitoring. Snapshot/reconciliation data must be exported through an explicit message or snapshot mechanism.
+
+The operations below describe the adapter's logical capabilities. They MUST NOT be interpreted as permission or requirement for the runtime to open a direct network connection to a provider. Where a provider is push-only, device/state reads are served from the canonical registry and accepted snapshots maintained by the runtime; the adapter does not fetch them from the provider API.
+
 ## Provider identity
 
 Each adapter MUST expose:
