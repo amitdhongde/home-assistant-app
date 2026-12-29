@@ -46,15 +46,21 @@ never committed to source control.
 | HA_CONNECT_REST_TIMEOUT | REST request timeout |
 | HA_CONNECT_REST_VERIFY_SSL | Verify TLS certificates |
 | HA_CONNECT_REST_SNAPSHOT_CHUNK_SIZE | Number of states per snapshot event |
-| HA_CONNECT_WEBSOCKET_ENABLED | Enable the WebSocket worker |
-| HOMEASSISTANT_WEBSOCKET_URL | HA WebSocket URL |
-| HA_CONNECT_WEBSOCKET_RECONNECT_DELAY | Reconnect delay in seconds |
+| HA_CONNECT_WEBSOCKET_ENABLED | Enable the WebSocket transport |
+| HOMEASSISTANT_WEBSOCKET_URL | HA WebSocket URL, normally ws(s)://host:port/api/websocket |
+| HOMEASSISTANT_ACCESS_TOKEN | Shared long-lived token used by REST and WebSocket |
+| HA_CONNECT_WEBSOCKET_CONNECT_TIMEOUT | WebSocket handshake timeout |
+| HA_CONNECT_WEBSOCKET_VERIFY_SSL | Verify WSS certificates |
+| HA_CONNECT_WEBSOCKET_RECONNECT_DELAY | Reconnect delay exposed to the supervising worker |
 | HA_CONNECT_MQTT_ENABLED | Enable HA MQTT ingestion |
 | HA_CONNECT_MQTT_HOST / PORT | MQTT broker address |
 | HA_CONNECT_MQTT_USERNAME / PASSWORD | MQTT credentials |
 | HA_CONNECT_MQTT_CLIENT_ID | MQTT subscriber client ID |
 | HA_CONNECT_MQTT_TOPICS | Comma-separated topic subscriptions |
-| HA_CONNECT_MQTT_QOS | Subscription QoS |
+| HA_CONNECT_MQTT_QOS | Subscription QoS (0, 1 or 2) |
+| HA_CONNECT_MQTT_CONNECT_TIMEOUT | MQTT broker connection timeout |
+| HA_CONNECT_MQTT_KEEP_ALIVE_INTERVAL | MQTT keep-alive interval |
+| HA_CONNECT_MQTT_USE_TLS | Use TLS for MQTT broker connection |
 | HA_CONNECT_SQS_ENABLED | Enable inbound SQS consumption |
 | HA_CONNECT_SQS_QUEUE_URL / REGION | External provider queue |
 | HA_CONNECT_SQS_WAIT_TIME_SECONDS | Long-poll wait duration |
@@ -68,13 +74,25 @@ The inbound SQS provider queue is separate from Laravel's internal queue.
 Laravel may use SQS as its internal queue backend later, but these two message
 flows have different contracts and responsibilities.
 
-## Transport worker boundary
+## Transport clients and worker lifecycle
 
-The REST API client uses Laravel's HTTP client. The WebSocket connection
-lifecycle, MQTT subscription loop, and AWS SQS polling/acknowledgement worker
-are separate transport workers. Their concrete client libraries and worker
-processes have not yet been selected. Those workers call the corresponding
-message handler after receiving a message.
+The REST, MQTT and WebSocket clients are registered as module singletons.
+HomeAssistantConnectServiceProvider passes each transport's configuration
+array into its client constructor. Clients do not read Laravel configuration
+directly.
+
+- The REST client uses Laravel's HTTP client for authenticated requests.
+- HomeAssistantMqttClient uses php-mqtt/client (MQTT 3.1.1). A worker calls
+  connect(), subscribe(), and loop(); disconnect() closes the broker session.
+  The loop is blocking and should run in a supervised CLI worker.
+- HomeAssistantWebSocketClient uses Ratchet Pawl and ReactPHP. connect()
+  returns a promise that resolves after Home Assistant authentication and
+  subscription to events. The worker must run the ReactPHP event loop and
+  supervise reconnects using getReconnectDelaySeconds().
+
+MQTT and WebSocket messages are passed to their existing message handlers,
+which publish the common HomeAssistantDataReceivedEvent envelope. Transport
+workers remain separate from the provider-independent monitoring core.
 
 No Home Assistant command or configuration endpoints are implemented. This
 module is for read-only data retrieval and event publication.
@@ -99,7 +117,7 @@ Non-success HTTP responses are translated as follows:
 HomeAssistantRestApiService delegates state retrieval to this client and
 publishes successful results through HomeAssistantEventPublisher.
 
-The HomeAssistantClient singleton receives the `homeassistantconnect.rest`
-configuration from the module service provider at resolution time. The client
-does not read Laravel configuration directly; its connection settings and
-REST-enabled state are constructor-injected.
+All three client singletons receive their respective `homeassistantconnect.rest`,
+`homeassistantconnect.mqtt`, or `homeassistantconnect.websocket` configuration
+from the module service provider at resolution time. Clients do not read Laravel
+configuration directly; connection settings and enabled state are constructor-injected.
