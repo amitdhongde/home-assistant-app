@@ -3,8 +3,8 @@
 namespace Modules\HomeAssistantConnect\Services;
 
 use Illuminate\Support\Facades\Http;
-use LogicException;
 use Modules\HomeAssistantConnect\Exceptions\EntityException;
+use Modules\HomeAssistantConnect\Exceptions\HomeAssistantConfigurationException;
 use Modules\HomeAssistantConnect\Exceptions\HomeAssistantConnectException;
 use Modules\HomeAssistantConnect\Exceptions\UnauthorizedException;
 use UnexpectedValueException;
@@ -45,7 +45,9 @@ final class HomeAssistantClient
         $this->ensureRestEnabled();
 
         if ($this->baseUrl === '' || $this->accessToken === '') {
-            throw new LogicException('Home Assistant REST base URL and access token must be configured.');
+            throw new HomeAssistantConfigurationException(
+                'Home Assistant REST base URL and access token must be configured.',
+            );
         }
 
         $path = '/' . ltrim($path, '/');
