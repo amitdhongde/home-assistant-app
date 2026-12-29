@@ -3,11 +3,9 @@
 namespace Modules\HomeAssistantConnect\Services\Rest;
 
 use InvalidArgumentException;
-use LogicException;
 use Modules\HomeAssistantConnect\Enums\HomeAssistantTransport;
 use Modules\HomeAssistantConnect\Services\HomeAssistantClient;
 use Modules\HomeAssistantConnect\Services\HomeAssistantEventPublisher;
-use UnexpectedValueException;
 
 final class HomeAssistantRestApiService
 {
@@ -24,18 +22,7 @@ final class HomeAssistantRestApiService
      */
     public function retrieveStates(): array
     {
-        $this->ensureRestEnabled();
-
-        $response = $this->client->get('/api/states');
-        $response->throw();
-
-        $states = $response->json();
-
-        if (! is_array($states)) {
-            throw new UnexpectedValueException('Home Assistant REST API returned an unexpected states response.');
-        }
-
-        return $states;
+        return $this->client->get('/api/states');
     }
 
     /**
@@ -45,22 +32,11 @@ final class HomeAssistantRestApiService
      */
     public function retrieveState(string $entityId): array
     {
-        $this->ensureRestEnabled();
-
         if (trim($entityId) === '') {
             throw new InvalidArgumentException('A Home Assistant entity ID is required.');
         }
 
-        $response = $this->client->get('/api/states/' . rawurlencode($entityId));
-        $response->throw();
-
-        $state = $response->json();
-
-        if (! is_array($state) || ! isset($state['entity_id'])) {
-            throw new UnexpectedValueException('Home Assistant REST API returned an unexpected entity state response.');
-        }
-
-        return $state;
+        return $this->client->get('/api/states/' . rawurlencode($entityId));
     }
 
     /**
@@ -108,12 +84,5 @@ final class HomeAssistantRestApiService
         );
 
         return $state;
-    }
-
-    private function ensureRestEnabled(): void
-    {
-        if (! config('homeassistantconnect.rest.enabled')) {
-            throw new LogicException('The Home Assistant REST transport is disabled.');
-        }
     }
 }
