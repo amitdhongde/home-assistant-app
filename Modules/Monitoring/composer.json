@@ -1,20 +1,7 @@
 {
-    "name": "nwidart/monitoring",
-    "description": "",
-    "authors": [
-        {
-            "name": "Nicolas Widart",
-            "email": "n.widart@gmail.com"
-        }
-    ],
-    "extra": {
-        "laravel": {
-            "providers": [],
-            "aliases": {
-
-            }
-        }
-    },
+    "name": "home-monitoring/monitoring",
+    "description": "Monitoring domain module for Home Monitoring App.",
+    "license": "MIT",
     "autoload": {
         "psr-4": {
             "Modules\\Monitoring\\": "app/",
