@@ -2,6 +2,15 @@
 
 All notable specification changes are documented here.
 
+## 0.1.1 - 2026-12-29
+
+- Clarify push-based provider ingestion and the broker-first Home Monitoring production profile.
+- Specify that the normal Home Monitoring data path does not call Home Assistant REST or WebSocket APIs.
+- Clarify read-only Home Monitoring behaviour separately from optional command support in the generic destination/provider contracts.
+- Align runtime documentation with independently deployed application, message broker and database boundaries.
+- Keep canonical JSON Schema identifiers at 0.1.0 because their field definitions are unchanged.
+
+
 ## 0.1.0 - 2026-12-28
 
 - Establish language-independent architecture and provider/destination boundaries.
