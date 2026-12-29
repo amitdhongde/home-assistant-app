@@ -35,15 +35,15 @@ final class HomeAssistantWebSocketMessageHandler
         }
 
         $externalId = data_get($message, 'event.data.entity_id');
-        $eventId = isset($message['id']) ? (string) $message['id'] : null;
         $observedAt = data_get($message, 'event.time_fired');
 
+        // The top-level WebSocket "id" is a subscription/command identifier,
+        // not a unique event ID. Do not use it for message deduplication.
         $this->eventPublisher->publish(
             transport: HomeAssistantTransport::WEBSOCKET,
             messageType: $messageType,
             payload: ['message' => $message],
             externalId: is_string($externalId) ? $externalId : null,
-            eventId: $eventId,
             observedAt: is_string($observedAt) ? $observedAt : null,
         );
     }
