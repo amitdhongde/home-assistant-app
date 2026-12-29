@@ -1,6 +1,6 @@
 # Architecture Overview
 
-Specification: 0.1.0
+Specification: 0.1.1
 
 ## 1. Logical flow
 
@@ -100,6 +100,8 @@ Provider updates are validated and resolved into canonical state. Accepted chang
 The Google adapter resolves the linked account, obtains canonical snapshots for requested Google device IDs, projects supported Google states, and returns the protocol response.
 
 ### Commands
+
+The generic Google Cloud-to-cloud destination contract includes EXECUTE for separately declared writable capabilities. This does not grant command capability to Home Monitoring App. The Home Monitoring App product profile remains read-only and MUST NOT dispatch device commands or configuration changes to providers.
 
 EXECUTE is available only for capabilities explicitly declared writable and supported by the destination mapping. A read-only water measurement MUST NOT become writable merely because the protocol has an EXECUTE operation.
 
