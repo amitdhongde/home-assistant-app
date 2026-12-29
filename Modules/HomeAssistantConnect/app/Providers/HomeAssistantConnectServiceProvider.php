@@ -28,6 +28,12 @@ class HomeAssistantConnectServiceProvider extends ModuleServiceProvider
     {
         parent::register();
 
+        // Register singleton instances for Home Assistant clients.
+        $this->registerSingletonClients();
+    }
+
+    private function registerSingletonClients(): void
+    {
         $this->app->singleton(
             HomeAssistantClient::class,
             fn ($app): HomeAssistantClient => new HomeAssistantClient(
