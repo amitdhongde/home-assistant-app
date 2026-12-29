@@ -11,6 +11,8 @@ use UnexpectedValueException;
 
 final class HomeAssistantClient
 {
+    private readonly bool $enabled;
+
     private readonly string $baseUrl;
 
     private readonly string $accessToken;
@@ -19,12 +21,16 @@ final class HomeAssistantClient
 
     private readonly bool $verifySsl;
 
-    public function __construct()
+    /**
+     * @param array<string, mixed> $config Home Assistant REST configuration.
+     */
+    public function __construct(array $config)
     {
-        $this->baseUrl = rtrim((string) config('homeassistantconnect.rest.base_url'), '/');
-        $this->accessToken = (string) config('homeassistantconnect.rest.access_token');
-        $this->timeout = max(1, (int) config('homeassistantconnect.rest.timeout', 15));
-        $this->verifySsl = (bool) config('homeassistantconnect.rest.verify_ssl', true);
+        $this->enabled = (bool) ($config['enabled'] ?? false);
+        $this->baseUrl = rtrim((string) ($config['base_url'] ?? ''), '/');
+        $this->accessToken = (string) ($config['access_token'] ?? '');
+        $this->timeout = max(1, (int) ($config['timeout'] ?? 15));
+        $this->verifySsl = (bool) ($config['verify_ssl'] ?? true);
     }
 
     /**
@@ -77,7 +83,7 @@ final class HomeAssistantClient
 
     private function ensureRestEnabled(): void
     {
-        if (! config('homeassistantconnect.rest.enabled')) {
+        if (! $this->enabled) {
             throw new UnauthorizedException('The Home Assistant REST transport is disabled.');
         }
     }
