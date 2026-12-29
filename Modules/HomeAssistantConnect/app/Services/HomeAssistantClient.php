@@ -2,9 +2,12 @@
 
 namespace Modules\HomeAssistantConnect\Services;
 
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use LogicException;
+use Modules\HomeAssistantConnect\Exceptions\EntityException;
+use Modules\HomeAssistantConnect\Exceptions\HomeAssistantConnectException;
+use Modules\HomeAssistantConnect\Exceptions\UnauthorizedException;
+use UnexpectedValueException;
 
 final class HomeAssistantClient
 {
@@ -25,20 +28,57 @@ final class HomeAssistantClient
     }
 
     /**
-     * Send an authenticated GET request to the configured Home Assistant instance.
+     * Send an authenticated GET request and return the decoded JSON response.
+     *
+     * @return array<array-key, mixed>
+     *
+     * @throws HomeAssistantConnectException
      */
-    public function get(string $path): Response
+    public function get(string $path): array
     {
+        $this->ensureRestEnabled();
+
         if ($this->baseUrl === '' || $this->accessToken === '') {
             throw new LogicException('Home Assistant REST base URL and access token must be configured.');
         }
 
         $path = '/' . ltrim($path, '/');
 
-        return Http::acceptJson()
+        $response = Http::acceptJson()
             ->withToken($this->accessToken)
             ->timeout($this->timeout)
             ->withOptions(['verify' => $this->verifySsl])
             ->get($this->baseUrl . $path);
+
+        if (! $response->successful()) {
+            $statusCode = $response->status();
+            $message = $response->json('message');
+
+            if (! is_string($message) || $message === '') {
+                $message = trim($response->body())
+                    ?: "Home Assistant request failed with HTTP status {$statusCode}.";
+            }
+
+            throw match ($statusCode) {
+                400 => new EntityException($message),
+                401 => new UnauthorizedException($message),
+                default => new HomeAssistantConnectException($statusCode, $message),
+            };
+        }
+
+        $data = $response->json();
+
+        if (! is_array($data)) {
+            throw new UnexpectedValueException('Home Assistant REST API returned an unexpected JSON response.');
+        }
+
+        return $data;
+    }
+
+    private function ensureRestEnabled(): void
+    {
+        if (! config('homeassistantconnect.rest.enabled')) {
+            throw new UnauthorizedException('The Home Assistant REST transport is disabled.');
+        }
     }
 }
