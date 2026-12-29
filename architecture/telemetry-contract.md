@@ -1,7 +1,7 @@
 # Telemetry Message Contract
 
 Status: Draft for implementation  
-Related specification: [Home Integration Specification](../integration-spec/README.md), version 0.1.0.
+Related specification: [Home Integration Specification](../integration-spec/README.md), release 0.1.1. Canonical JSON Schema identifiers remain at 0.1.0.
 
 This document defines the first broker-facing message profile for Home Monitoring App. It builds on the existing canonical provider-event and measurement schemas; it does not create a second canonical device model.
 
