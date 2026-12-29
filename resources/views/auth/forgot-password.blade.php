@@ -42,7 +42,7 @@
             </form>
 
             <p class="auth-preview-note" role="note">
-                The recovery link will be send to your registered email address.
+The recovery link will be sent to your registered email address.
             </p>
 
             <div class="auth-panel__footer auth-panel__footer--stacked">
