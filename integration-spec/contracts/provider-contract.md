@@ -1,6 +1,6 @@
 # Provider Adapter Contract
 
-Specification: 0.1.0
+Specification: 0.1.1
 
 ## Purpose
 
@@ -86,7 +86,9 @@ Consumers MUST tolerate duplicate and out-of-order events. They MUST compare obs
 
 ## Commands
 
-Commands are opt-in. An adapter MUST declare command/capability pairs it supports. It MUST return a structured result containing accepted/rejected status, resulting state when known, and an error code when unsuccessful.
+The generic provider contract allows command operations for integrations that explicitly require them. The Home Monitoring App product profile is read-only: its provider adapters MUST NOT expose or invoke provider commands or configuration changes.
+
+Commands are opt-in for other runtimes. An adapter MUST declare command/capability pairs it supports. It MUST return a structured result containing accepted/rejected status, resulting state when known, and an error code when unsuccessful.
 
 A command MUST be scoped to an authenticated tenant and canonical device. The runtime MUST NOT accept arbitrary provider topic names or entity IDs supplied by an unauthenticated caller.
 
