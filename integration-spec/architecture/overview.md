@@ -4,11 +4,11 @@ Specification: 0.1.0
 
 ## 1. Logical flow
 
-    Home Assistant adapter ----\
-                                +--> Provider manager
-    MQTT adapter --------------/           |
-                                            v
-                                      Canonical core
+    Home Assistant exporter --> MQTT broker ----\
+                                                  +--> Provider manager
+    Direct MQTT providers ---> MQTT broker ------/          |
+                                                              v
+                                                        Canonical core
                               +---------------------------+
                               | Device registry           |
                               | Capability registry       |
@@ -37,10 +37,15 @@ The runtime hosts interfaces and background work. It may run on a Raspberry Pi, 
 
 ### Provider adapters
 
-A provider adapter discovers devices and normalizes provider-specific state into the canonical model. Initial adapters are:
+A provider adapter normalizes provider-specific messages or snapshots into the canonical model. Adapters may receive data through push transports or use a pull interface where the deployment explicitly allows it.
 
-- Home Assistant: device/entity discovery and state snapshots/events through supported Home Assistant APIs.
-- MQTT: topic-to-device/capability mapping, retained/current state handling, and message/event normalization.
+For the Home Monitoring App production profile:
+
+- Home Assistant exports selected entity/device telemetry to the MQTT broker.
+- The Home Monitoring application consumes those messages using a dedicated subscriber identity.
+- The production monitoring path MUST NOT call Home Assistant REST or WebSocket APIs.
+- Direct MQTT publishers may publish their own provider-scoped telemetry through the same broker.
+- Device discovery and recovery snapshots must be delivered through an explicit exporter/snapshot mechanism; the application must not silently fall back to direct Home Assistant API polling.
 
 Adapters are independent. The same physical device may be visible through more than one provider.
 
@@ -62,7 +67,7 @@ The initial destination adapter implements Google Home Cloud-to-cloud.
 
 ### Runtime and infrastructure
 
-The runtime supplies HTTP hosting and TLS, authentication and secret storage, persistent device/account mappings, event delivery/retry/scheduling, provider connections, and observability.
+The runtime supplies HTTP hosting and TLS where required, authentication and secret storage, persistent device/account mappings, broker/transport consumers, event delivery/retry/scheduling, and observability. For Home Monitoring production deployments, the database and message broker have independent deployment and lifecycle boundaries.
 
 These are runtime ports. The specification does not select a hosting vendor or programming language.
 
@@ -84,7 +89,7 @@ Google device IDs and Google agentUserId values are destination/account identifi
 
 ### Discovery and registry changes
 
-Provider discovery updates the canonical registry. Addition, removal, rename, or capability changes emit a registry-change event. The Google adapter can use this event to schedule Request Sync for linked accounts.
+Provider discovery updates the canonical registry. In a push-based deployment, providers publish registry/device metadata snapshots or registry-change events through the configured transport. Addition, removal, rename or capability changes emit a registry-change event. The Google adapter can use this event to schedule Request Sync for linked accounts.
 
 ### State changes
 
