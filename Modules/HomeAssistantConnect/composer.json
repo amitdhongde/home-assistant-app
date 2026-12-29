@@ -11,5 +11,9 @@
         "psr-4": {
             "Modules\\HomeAssistantConnect\\Tests\\": "tests/"
         }
+    },
+    "require": {
+        "php-mqtt/client": "^2.3",
+        "ratchet/pawl": "^0.4.3"
     }
 }
