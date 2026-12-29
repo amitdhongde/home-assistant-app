@@ -1,6 +1,6 @@
 # Home Integration Specification
 
-Specification version: 0.1.0  
+Specification version: 0.1.1  
 Status: Draft  
 Scope: Language-independent contracts for connecting device-state providers to Google Home Cloud-to-cloud.
 
@@ -55,7 +55,7 @@ A provider adapter MUST NOT contain Google-specific protocol logic. A Google ada
 
 ## Compatibility and evolution
 
-The specification uses semantic versioning. Within a 0.x release, changes may be breaking and MUST be called out in release notes. A 1.0.0 release will freeze the v1 canonical contracts. JSON Schemas use Draft 2020-12 and identify the specification version.
+The specification uses semantic versioning. Within a 0.x release, changes may be breaking and MUST be called out in release notes. A 1.0.0 release will freeze the v1 canonical contracts. JSON Schemas use Draft 2020-12. The 0.1.1 release clarifies the broker-first push-provider profile; canonical JSON Schema identifiers remain at 0.1.0 because their field definitions have not changed.
 
 ## Google platform references
 
