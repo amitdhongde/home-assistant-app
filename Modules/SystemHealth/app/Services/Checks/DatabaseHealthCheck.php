@@ -1,0 +1,84 @@
+<?php
+
+namespace Modules\SystemHealth\Services\Checks;
+
+use Illuminate\Support\Facades\DB;
+use Modules\SystemHealth\Contracts\SystemHealthChecker;
+use Modules\SystemHealth\DataObjects\HealthCheckResult;
+use Modules\SystemHealth\Enums\HealthStatus;
+use Modules\SystemHealth\Services\DockerContainerInspector;
+use Throwable;
+
+final class DatabaseHealthCheck implements SystemHealthChecker
+{
+    public function __construct(
+        private readonly DockerContainerInspector $containerInspector,
+    ) {
+    }
+
+    public function id(): string
+    {
+        return 'database';
+    }
+
+    public function name(): string
+    {
+        return 'Database';
+    }
+
+    public function check(): HealthCheckResult
+    {
+        $connectionName = config('systemhealth.database.connection') ?: config('database.default');
+        $startedAt = microtime(true);
+
+        try {
+            DB::connection($connectionName)->selectOne('SELECT 1');
+
+            $databaseCheck = [
+                'status' => HealthStatus::ONLINE->value,
+                'message' => 'The database accepted a connection and query.',
+                'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+            ];
+        } catch (Throwable) {
+            $databaseCheck = [
+                'status' => HealthStatus::OFFLINE->value,
+                'message' => 'The database connection or health query failed.',
+                'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+            ];
+        }
+
+        $checks = ['connection' => $databaseCheck];
+        $statuses = [HealthStatus::from($databaseCheck['status'])];
+        $metrics = [];
+        $containerName = trim((string) config('systemhealth.containers.database', ''));
+
+        if ($containerName !== '') {
+            $container = $this->containerInspector->inspect($containerName);
+
+            if ($container !== null) {
+                $checks['container'] = $container['check'];
+                $statuses[] = HealthStatus::from($container['check']['status']);
+                $metrics = $container['metrics'];
+            }
+        }
+
+        $status = HealthStatus::combine($statuses);
+
+        return new HealthCheckResult(
+            id: $this->id(),
+            name: $this->name(),
+            status: $status,
+            message: match ($status) {
+                HealthStatus::ONLINE => 'The database is responding.',
+                HealthStatus::OFFLINE => 'The database or its configured container is offline.',
+                HealthStatus::DEGRADED => 'The database is responding with a health warning.',
+                HealthStatus::STALE => 'Database health data is stale.',
+                HealthStatus::UNKNOWN => 'Database health checks are not fully configured.',
+            },
+            responseTimeMs: $databaseCheck['response_time_ms'] ?? ($checks['container']['response_time_ms'] ?? null),
+            checkedAt: now()->toIso8601String(),
+            checks: $checks,
+            metrics: $metrics,
+        );
+    }
+}

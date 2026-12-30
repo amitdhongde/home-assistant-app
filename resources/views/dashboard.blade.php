@@ -94,7 +94,7 @@
 
         <div class="preview-notice" role="note">
             <span class="preview-notice__icon" aria-hidden="true">ⓘ</span>
-            <span><strong>Static preview:</strong> tank values and chart segments are illustrative only. Live readings and integration health are not connected to this dashboard yet.</span>
+            <span><strong>Preview data:</strong> tank values and chart segments are illustrative. Infrastructure health is populated by configured system checks.</span>
         </div>
 
         <section class="summary-grid" aria-label="Home summary">
@@ -301,32 +301,52 @@
                 </div>
             </section>
 
-            <section class="panel system-panel" id="system-status" aria-labelledby="system-heading">
+            <section
+                class="panel system-panel"
+                id="system-status"
+                aria-labelledby="system-heading"
+                data-system-health
+                data-endpoint="{{ route('api.system.health.index') }}"
+                data-refresh-interval="30000"
+            >
                 <div class="panel-heading">
                     <div class="panel-title">
                         <span class="panel-title__icon" aria-hidden="true">⌁</span>
                         <div>
                             <h2 id="system-heading">System Status</h2>
-                            <p>Connection overview</p>
+                            <p>Infrastructure availability and resource usage</p>
                         </div>
+                    </div>
+                    <div class="panel-meta system-health-meta">
+                        <span class="state-pill state-pill--muted" data-health-overall>Loading</span>
+                        <small data-health-updated>Waiting for health data</small>
                     </div>
                 </div>
 
                 <div class="status-list">
-                    <div class="status-row">
-                        <span class="status-row__icon status-row__icon--home">⌂</span>
+                    <div class="status-row" data-health-target="home-assistant">
+                        <span class="status-row__icon status-row__icon--home" aria-hidden="true">⌂</span>
                         <span class="status-row__name">Home Assistant</span>
-                        <span class="state-pill state-pill--muted">Portal link pending</span>
+                        <span class="state-pill state-pill--muted" data-health-status>Loading</span>
+                        <small class="status-row__details" data-health-metrics>Waiting for health data</small>
                     </div>
-                    <div class="status-row">
-                        <span class="status-row__icon status-row__icon--mqtt">⌁</span>
-                        <span class="status-row__name">MQTT Broker</span>
-                        <span class="state-pill state-pill--muted">Portal link pending</span>
+                    <div class="status-row" data-health-target="mosquitto">
+                        <span class="status-row__icon status-row__icon--mqtt" aria-hidden="true">⌁</span>
+                        <span class="status-row__name">Mosquitto MQTT Broker</span>
+                        <span class="state-pill state-pill--muted" data-health-status>Loading</span>
+                        <small class="status-row__details" data-health-metrics>Waiting for health data</small>
                     </div>
-                    <div class="status-row">
-                        <span class="status-row__icon status-row__icon--pi">π</span>
+                    <div class="status-row" data-health-target="raspberry-pi">
+                        <span class="status-row__icon status-row__icon--pi" aria-hidden="true">π</span>
                         <span class="status-row__name">Raspberry Pi 5</span>
-                        <span class="state-pill state-pill--success">Hosting portal</span>
+                        <span class="state-pill state-pill--muted" data-health-status>Loading</span>
+                        <small class="status-row__details" data-health-metrics>Waiting for health data</small>
+                    </div>
+                    <div class="status-row" data-health-target="database">
+                        <span class="status-row__icon status-row__icon--pi" aria-hidden="true">▤</span>
+                        <span class="status-row__name">Database</span>
+                        <span class="state-pill state-pill--muted" data-health-status>Loading</span>
+                        <small class="status-row__details" data-health-metrics>Waiting for health data</small>
                     </div>
                     <div class="status-row" id="google-home">
                         <span class="status-row__icon status-row__icon--google">
@@ -392,3 +412,7 @@
     </main>
 </div>
 @endsection
+
+@push('scripts')
+    @vite('Modules/SystemHealth/resources/js/system-health.js')
+@endpush

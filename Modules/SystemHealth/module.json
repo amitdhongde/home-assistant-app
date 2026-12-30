@@ -1,0 +1,11 @@
+{
+    "name": "SystemHealth",
+    "alias": "systemhealth",
+    "description": "Monitors infrastructure availability and resource usage.",
+    "keywords": ["system-health", "infrastructure", "monitoring"],
+    "priority": 0,
+    "providers": [
+        "Modules\\SystemHealth\\Providers\\SystemHealthServiceProvider"
+    ],
+    "files": []
+}
