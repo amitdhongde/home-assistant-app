@@ -1,13 +1,13 @@
 <?php
 
-namespace Modules\SystemHealth\Services\Checks;
+namespace Modules\\SystemHealth\\Services\\Checks;
 
-use Illuminate\Support\Facades\Log;
-use Modules\SystemHealth\Contracts\MqttBrokerProbe;
-use Modules\SystemHealth\Contracts\SystemHealthChecker;
-use Modules\SystemHealth\DataObjects\HealthCheckResult;
-use Modules\SystemHealth\Enums\HealthStatus;
-use Modules\SystemHealth\Services\DockerContainerInspector;
+use Illuminate\\Support\\Facades\\Log;
+use Modules\\SystemHealth\\Contracts\\MqttBrokerProbe;
+use Modules\\SystemHealth\\Contracts\\SystemHealthChecker;
+use Modules\\SystemHealth\\DataObjects\\HealthCheckResult;
+use Modules\\SystemHealth\\Enums\\HealthStatus;
+use Modules\\SystemHealth\\Services\\DockerContainerInspector;
 use Throwable;
 
 final class MosquittoHealthCheck implements SystemHealthChecker
@@ -42,11 +42,34 @@ final class MosquittoHealthCheck implements SystemHealthChecker
                     'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
                 ];
             } catch (Throwable $exception) {
-                // Keep implementation failures visible in server logs without
-                // returning internal exception details or credentials via the API.
+                // Log the complete exception chain for diagnosis, but redact MQTT
+                // credentials and never return implementation details through the API.
+                $sensitiveValues = array_values(array_filter([
+                    (string) ($configuration['username'] ?? ''),
+                    (string) ($configuration['password'] ?? ''),
+                ], static fn (string $value): bool => $value !== ''));
+
+                $exceptionChain = [];
+                $currentException = $exception;
+
+                while ($currentException !== null) {
+                    $reason = $currentException->getMessage();
+
+                    foreach ($sensitiveValues as $sensitiveValue) {
+                        $reason = str_replace($sensitiveValue, '[redacted]', $reason);
+                    }
+
+                    $exceptionChain[] = [
+                        'exception_class' => $currentException::class,
+                        'code' => $currentException->getCode(),
+                        'reason' => $reason,
+                    ];
+
+                    $currentException = $currentException->getPrevious();
+                }
+
                 Log::warning('SystemHealth MQTT probe failed.', [
-                    'exception_class' => $exception::class,
-                    'reason' => $exception->getMessage(),
+                    'exception_chain' => $exceptionChain,
                 ]);
 
                 $mqttCheck = [
