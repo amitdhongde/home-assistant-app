@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\HomeAssistantConnect\Models;
+namespace Modules\HomeAssistantConnect\DataObjects\Responses;
 
 use InvalidArgumentException;
 

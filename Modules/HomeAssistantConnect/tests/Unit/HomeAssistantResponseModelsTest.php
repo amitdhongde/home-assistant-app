@@ -3,12 +3,12 @@
 namespace Modules\HomeAssistantConnect\Tests\Unit;
 
 use InvalidArgumentException;
-use Modules\HomeAssistantConnect\Models\Entity;
-use Modules\HomeAssistantConnect\Models\Event;
-use Modules\HomeAssistantConnect\Models\HistoryState;
-use Modules\HomeAssistantConnect\Models\LogbookEntry;
-use Modules\HomeAssistantConnect\Models\Sensor;
-use Modules\HomeAssistantConnect\Models\State;
+use Modules\HomeAssistantConnect\DataObjects\Responses\Entity;
+use Modules\HomeAssistantConnect\DataObjects\Responses\Event;
+use Modules\HomeAssistantConnect\DataObjects\Responses\HistoryState;
+use Modules\HomeAssistantConnect\DataObjects\Responses\LogbookEntry;
+use Modules\HomeAssistantConnect\DataObjects\Responses\Sensor;
+use Modules\HomeAssistantConnect\DataObjects\Responses\State;
 use PHPUnit\Framework\TestCase;
 
 class HomeAssistantResponseModelsTest extends TestCase
