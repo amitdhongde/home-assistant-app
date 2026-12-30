@@ -4,7 +4,7 @@ namespace Modules\HomeMonitorCore\Services;
 
 use Illuminate\Support\Facades\Event;
 use Modules\HomeMonitorCore\Events\ProviderIngressAcceptedEvent;
-use Modules\HomeMonitorCore\Models\ProviderIngressEvent;
+use Modules\HomeMonitorCore\DataObjects\ProviderIngressEvent;
 
 final class ProviderIngressProcessor
 {

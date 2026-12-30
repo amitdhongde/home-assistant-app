@@ -13,13 +13,13 @@ canonical devices, resolve competing sources, or calculate freshness.
 - Accept the common provider-ingress envelope.
 - Preserve provider identity, transport, account scope, external references,
   event identifiers, source observation time and application receipt time.
-- Expose provider-independent DTO-style models for devices, provider
+- Expose provider-independent canonical domain models and value objects for devices, provider
   references, capabilities, measurements and device state.
 - Publish a typed ProviderIngressAcceptedEvent for the next processing stage.
 
-## Models
+## Domain models and value objects
 
-These are immutable DTO-style Laravel models, not Eloquent models. No database
+These are immutable data objects and canonical domain objects, not Eloquent models. No database
 schema or persistence strategy is implied by this module.
 
 - ProviderIngressEvent: original provider envelope.

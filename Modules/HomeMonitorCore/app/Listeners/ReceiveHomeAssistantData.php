@@ -3,7 +3,7 @@
 namespace Modules\HomeMonitorCore\Listeners;
 
 use Modules\HomeAssistantConnect\Events\HomeAssistantDataReceivedEvent;
-use Modules\HomeMonitorCore\Models\ProviderIngressEvent;
+use Modules\HomeMonitorCore\DataObjects\ProviderIngressEvent;
 use Modules\HomeMonitorCore\Services\ProviderIngressProcessor;
 
 final class ReceiveHomeAssistantData

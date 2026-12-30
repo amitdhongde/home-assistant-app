@@ -3,7 +3,7 @@
 namespace Modules\HomeMonitorCore\Events;
 
 use Illuminate\Foundation\Events\Dispatchable;
-use Modules\HomeMonitorCore\Models\ProviderIngressEvent;
+use Modules\HomeMonitorCore\DataObjects\ProviderIngressEvent;
 
 /**
  * Published after an ingress envelope has been parsed into its typed model.

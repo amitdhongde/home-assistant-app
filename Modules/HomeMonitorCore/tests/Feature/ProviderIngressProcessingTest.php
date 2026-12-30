@@ -5,7 +5,7 @@ namespace Modules\HomeMonitorCore\Tests\Feature;
 use Illuminate\Support\Facades\Event;
 use Modules\HomeAssistantConnect\Events\HomeAssistantDataReceivedEvent;
 use Modules\HomeMonitorCore\Events\ProviderIngressAcceptedEvent;
-use Modules\HomeMonitorCore\Models\ProviderIngressEvent;
+use Modules\HomeMonitorCore\DataObjects\ProviderIngressEvent;
 use Tests\TestCase;
 
 class ProviderIngressProcessingTest extends TestCase

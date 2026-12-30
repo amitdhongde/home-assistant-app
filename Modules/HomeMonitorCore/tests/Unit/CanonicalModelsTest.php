@@ -5,11 +5,11 @@ namespace Modules\HomeMonitorCore\Tests\Unit;
 use InvalidArgumentException;
 use Modules\HomeMonitorCore\Enums\DeviceAvailability;
 use Modules\HomeMonitorCore\Enums\MeasurementQuality;
-use Modules\HomeMonitorCore\Models\Capability;
-use Modules\HomeMonitorCore\Models\Device;
-use Modules\HomeMonitorCore\Models\DeviceState;
-use Modules\HomeMonitorCore\Models\Measurement;
-use Modules\HomeMonitorCore\Models\ProviderIngressEvent;
+use Modules\HomeMonitorCore\Domain\ValueObjects\Capability;
+use Modules\HomeMonitorCore\Domain\Models\Device;
+use Modules\HomeMonitorCore\Domain\ValueObjects\DeviceState;
+use Modules\HomeMonitorCore\Domain\ValueObjects\Measurement;
+use Modules\HomeMonitorCore\DataObjects\ProviderIngressEvent;
 use PHPUnit\Framework\TestCase;
 
 class CanonicalModelsTest extends TestCase
