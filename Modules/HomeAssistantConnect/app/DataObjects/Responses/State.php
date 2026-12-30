@@ -7,7 +7,7 @@ use InvalidArgumentException;
 /**
  * Current Home Assistant state object returned by GET /api/states.
  */
-final class State extends HomeAssistantResponseDataObject
+final class State extends AbstractRawDataObject
 {
     /**
      * @param array<string, mixed> $attributes

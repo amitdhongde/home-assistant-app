@@ -10,7 +10,7 @@ use InvalidArgumentException;
  * entity_id is optional because Home Assistant can omit repeated entity IDs
  * from compact history responses; the containing group supplies the fallback.
  */
-final class HistoryState extends HomeAssistantResponseDataObject
+final class HistoryState extends AbstractRawDataObject
 {
     /**
      * @param array<string, mixed> $attributes

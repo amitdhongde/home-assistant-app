@@ -8,7 +8,7 @@ namespace Modules\HomeAssistantConnect\DataObjects\Responses;
  * The raw response is retained because logbook fields can vary by event source
  * and Home Assistant release.
  */
-final class LogbookEntry extends HomeAssistantResponseDataObject
+final class LogbookEntry extends AbstractRawDataObject
 {
     /**
      * @param array<string, mixed> $raw
