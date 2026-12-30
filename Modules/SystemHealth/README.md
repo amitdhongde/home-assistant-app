@@ -79,7 +79,7 @@ Run the scheduler as a supervised process:
 
 The scheduler supports 30- or 60-second checks. A 30-second interval requires a continuously running scheduler process. The dashboard JavaScript uses native fetch(), same-origin session credentials, a 30-second refresh, pause-on-hidden-tab and overlap protection.
 
-Latest snapshots use the configured cache store. Historical snapshots are appended to daily JSONL files under storage/app/system-health/history by default. Keep that storage persistent in Docker and back it up. JSONL history does not depend on the monitored database. This local-disk implementation is for a single application instance; multiple app replicas need shared storage or a centralized metrics backend.
+Latest snapshots use the configured cache store. Historical snapshots are appended to daily JSONL files under storage/app/private/system-health/history with this application's default local disk. Keep that storage persistent in Docker and back it up. JSONL history does not depend on the monitored database. This local-disk implementation is for a single application instance; multiple app replicas need shared storage or a centralized metrics backend.
 
 ## Operational limitations
 
