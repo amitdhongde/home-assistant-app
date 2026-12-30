@@ -16,21 +16,21 @@ enum HealthStatus: string
     public static function combine(array $statuses): self
     {
         if ($statuses === []) {
-            return self::UNKNOWN;
+            return self::Unknown;
         }
 
-        if (in_array(self::OFFLINE, $statuses, true)) {
-            return self::OFFLINE;
+        if (in_array(self::Offline, $statuses, true)) {
+            return self::Offline;
         }
 
-        if (in_array(self::DEGRADED, $statuses, true)) {
-            return self::DEGRADED;
+        if (in_array(self::Degraded, $statuses, true)) {
+            return self::Degraded;
         }
 
-        if (in_array(self::UNKNOWN, $statuses, true)) {
-            return self::UNKNOWN;
+        if (in_array(self::Unknown, $statuses, true)) {
+            return self::Unknown;
         }
 
-        return self::ONLINE;
+        return self::Online;
     }
 }
