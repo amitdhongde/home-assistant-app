@@ -70,20 +70,34 @@ Laravel must not mount /var/run/docker.sock or call an unrestricted Docker API. 
 
 Raspberry Pi monitoring does not depend on where Laravel runs. Laravel invokes the OpenSSH client and connects to a dedicated account on the monitored Pi. The account is restricted to a fixed, read-only metrics command; Laravel does not send a shell command and does not require Node Exporter.
 
-The remote script is provided at `resources/raspberry-pi/system-health-metrics.py`. Install it on the Pi as a root-owned executable:
+The remote script is provided at `resources/raspberry-pi/system-health-metrics.py`. Copy it to the Pi using an administrator account, then install it as a root-owned executable:
 
 ```bash
-sudo install -D -o root -g root -m 0755 system-health-metrics.py \
+scp Modules/SystemHealth/resources/raspberry-pi/system-health-metrics.py admin@192.168.0.104:/tmp/
+ssh admin@192.168.0.104
+sudo install -D -o root -g root -m 0755 /tmp/system-health-metrics.py \
   /usr/local/libexec/home-monitoring/system-health-metrics
 ```
 
-The script uses Python 3 standard-library interfaces: `/proc/stat`, `/proc/meminfo`, `/proc/uptime`, `/proc/loadavg`, filesystem statistics and `vcgencmd`. It returns one versioned JSON document. It does not change system configuration or start/stop services. The SSH account should be added to the `video` group so `vcgencmd` can access Raspberry Pi hardware telemetry where that device is group-restricted:
+The script uses Python 3 standard-library interfaces: `/proc/stat`, `/proc/meminfo`, `/proc/uptime`, `/proc/loadavg`, filesystem statistics and `vcgencmd`. It returns one versioned JSON document. It does not change system configuration or start/stop services.
+
+Create a dedicated account and add it to the `video` group so `vcgencmd` can access Raspberry Pi hardware telemetry where the device is group-restricted:
 
 ```bash
+sudo useradd --system --create-home \
+  --home-dir /var/lib/home-monitoring-health \
+  --shell /bin/sh home-monitoring-health
+sudo passwd home-monitoring-health
 sudo usermod -aG video home-monitoring-health
+sudo install -d -o home-monitoring-health -g home-monitoring-health -m 0700 \
+  /var/lib/home-monitoring-health/.ssh
+sudo touch /var/lib/home-monitoring-health/.ssh/authorized_keys
+sudo chown home-monitoring-health:home-monitoring-health \
+  /var/lib/home-monitoring-health/.ssh/authorized_keys
+sudo chmod 0600 /var/lib/home-monitoring-health/.ssh/authorized_keys
 ```
 
-Create a dedicated service account with a valid account password, then disable password authentication for this account using an SSH `Match User` block. Append this block at the end of `/etc/ssh/sshd_config` (adjust the account name if changed):
+Set a long random local account password, then disable SSH password authentication for this account. Append this block at the end of `/etc/ssh/sshd_config`:
 
 ```text
 Match User home-monitoring-health
@@ -98,20 +112,29 @@ Match User home-monitoring-health
     ForceCommand /usr/local/libexec/home-monitoring/system-health-metrics
 ```
 
-Install the Laravel public key in the service account's `authorized_keys`, using per-key restrictions as well:
+On the Laravel host, generate a dedicated Ed25519 key pair for the OS user running Laravel. The private key must be readable only by that user:
+
+```bash
+sudo install -d -o <laravel-user> -g <laravel-group> -m 0700 /etc/home-monitoring/ssh
+sudo -u <laravel-user> ssh-keygen -t ed25519 -N '' \
+  -f /etc/home-monitoring/ssh/raspberry-pi-health \
+  -C home-monitoring-raspberry-pi-health
+```
+
+Add the contents of `raspberry-pi-health.pub` to the Pi service account's `authorized_keys`, prefixed with per-key restrictions:
 
 ```text
 restrict,command="/usr/local/libexec/home-monitoring/system-health-metrics" ssh-ed25519 AAAA... home-monitoring-health
 ```
 
-Ensure the account's `.ssh` directory is mode `0700` and `authorized_keys` is mode `0600`, owned by the service account. Validate and reload SSH after editing:
+Ensure the authorized key file remains owned by `home-monitoring-health` and mode `0600`. Validate and reload SSH after editing:
 
 ```bash
 sudo sshd -t
 sudo systemctl reload ssh
 ```
 
-On the Laravel host, generate a dedicated Ed25519 key pair for the OS user running Laravel. Protect the private key with mode `0600`. Add the Pi host key to a dedicated known-hosts file and verify its fingerprint against the fingerprint shown locally on the Pi (`sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`). Do not treat `ssh-keyscan` alone as host-key verification.
+Add the Pi host key to a dedicated known-hosts file on the Laravel host. Verify its fingerprint against the fingerprint shown locally on the Pi (`sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`). Do not treat `ssh-keyscan` alone as host-key verification. The Laravel runtime must have the OpenSSH client installed and be able to read both the private key and pinned known-hosts file.
 
 Configure the following variables in Laravel's environment:
 

@@ -81,7 +81,7 @@ class SshRaspberryPiMetricsCollectorTest extends TestCase
     private function writeFakeSsh(string $path, array $payload): void
     {
         $json = json_encode($payload, JSON_THROW_ON_ERROR);
-        $script = "#!/bin/sh\nprintf '%s\\\\n' ".escapeshellarg($json)."\n";
+        $script = "#!/bin/sh\nprintf '%s' ".escapeshellarg($json)."\n";
         file_put_contents($path, $script);
         chmod($path, 0700);
     }

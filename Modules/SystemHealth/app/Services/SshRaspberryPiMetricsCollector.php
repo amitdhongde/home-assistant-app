@@ -49,6 +49,7 @@ final class SshRaspberryPiMetricsCollector implements RaspberryPiMetricsCollecto
         // ForceCommand, so this client cannot select or inject a shell command.
         $command = [
             $sshBinary,
+            '-F', '/dev/null',
             '-T',
             '-p', (string) $port,
             '-i', $privateKeyPath,
@@ -73,7 +74,13 @@ final class SshRaspberryPiMetricsCollector implements RaspberryPiMetricsCollecto
         ];
 
         try {
-            $process = new Process($command, null, ['LC_ALL' => 'C'], null, (float) $commandTimeout);
+            $environment = ['LC_ALL' => 'C'];
+            $path = getenv('PATH');
+            if (is_string($path) && $path !== '') {
+                $environment['PATH'] = $path;
+            }
+
+            $process = new Process($command, null, $environment, null, (float) $commandTimeout);
             $process->run();
         } catch (Throwable $exception) {
             throw new RuntimeException('The Raspberry Pi SSH metrics command could not be started or completed.', previous: $exception);
