@@ -13,9 +13,9 @@ use PHPUnit\Framework\TestCase;
 
 class HomeAssistantResponseDataObjectsTest extends TestCase
 {
-    public function test_it_maps_display_registry_entries_to_entity_and_sensor_data objects(): void
+    public function test_it_maps_display_registry_entries_to_entity_and_sensor_data_objects(): void
     {
-        $data objects = Entity::mapDisplayRegistryResponse([
+        $dataObjects = Entity::mapDisplayRegistryResponse([
             'result' => [
                 'entity_categories' => ['0' => 'diagnostic'],
                 'entities' => [
@@ -25,13 +25,13 @@ class HomeAssistantResponseDataObjectsTest extends TestCase
             ],
         ]);
 
-        self::assertCount(2, $data objects);
-        self::assertInstanceOf(Entity::class, $data objects[0]);
-        self::assertNotInstanceOf(Sensor::class, $data objects[0]);
-        self::assertInstanceOf(Sensor::class, $data objects[1]);
-        self::assertSame(2, $data objects[1]->displayPrecision);
-        self::assertSame('diagnostic', $data objects[1]->entityCategory);
-        self::assertSame('sensor.living_room_signal', $data objects[1]->entityId);
+        self::assertCount(2, $dataObjects);
+        self::assertInstanceOf(Entity::class, $dataObjects[0]);
+        self::assertNotInstanceOf(Sensor::class, $dataObjects[0]);
+        self::assertInstanceOf(Sensor::class, $dataObjects[1]);
+        self::assertSame(2, $dataObjects[1]->displayPrecision);
+        self::assertSame('diagnostic', $dataObjects[1]->entityCategory);
+        self::assertSame('sensor.living_room_signal', $dataObjects[1]->entityId);
     }
 
     public function test_it_maps_a_current_state_and_preserves_the_original_response(): void

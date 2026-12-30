@@ -22,7 +22,7 @@ identity, capabilities, measurement quality or source authority.
 
 ## Response data objects
 
-The DataObjects\\Responses namespace contains immutable response data objects, not Eloquent
+The DataObjects\Responses namespace contains immutable response data objects, not Eloquent
 models. They preserve the original response arrays through toArray() and
 JsonSerializable while exposing commonly used fields as typed properties.
 
