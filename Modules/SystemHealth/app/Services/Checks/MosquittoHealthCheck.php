@@ -1,13 +1,13 @@
 <?php
 
-namespace Modules\\SystemHealth\\Services\\Checks;
+namespace Modules\SystemHealth\Services\Checks;
 
-use Illuminate\\Support\\Facades\\Log;
-use Modules\\SystemHealth\\Contracts\\MqttBrokerProbe;
-use Modules\\SystemHealth\\Contracts\\SystemHealthChecker;
-use Modules\\SystemHealth\\DataObjects\\HealthCheckResult;
-use Modules\\SystemHealth\\Enums\\HealthStatus;
-use Modules\\SystemHealth\\Services\\DockerContainerInspector;
+use Illuminate\Support\Facades\Log;
+use Modules\SystemHealth\Contracts\MqttBrokerProbe;
+use Modules\SystemHealth\Contracts\SystemHealthChecker;
+use Modules\SystemHealth\DataObjects\HealthCheckResult;
+use Modules\SystemHealth\Enums\HealthStatus;
+use Modules\SystemHealth\Services\DockerContainerInspector;
 use Throwable;
 
 final class MosquittoHealthCheck implements SystemHealthChecker
