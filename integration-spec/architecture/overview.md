@@ -17,7 +17,7 @@ Specification: 0.1.2
                                                           Laravel Queue
                                                                  |
                                                                  v
-                                                          HomeMonitoringCore
+                                                          the canonical core
                               +----------------------------------+
                               | Device registry                  |
                               | Capability registry              |
@@ -62,7 +62,7 @@ Each transport is independently configurable. A deployment MAY enable one or sev
 
 The connector emits a transport-aware envelope containing provider ID, transport, message type, account scope, optional source/event identifiers, source observation time when supplied, application receipt time, and the received payload.
 
-The connector does not assign canonical device IDs, infer capabilities, resolve competing sources, or persist monitoring measurements. Those are HomeMonitoringCore responsibilities.
+The connector does not assign canonical device IDs, infer capabilities, resolve competing sources, or persist monitoring measurements. Those are the canonical core responsibilities.
 
 ### Canonical core
 
@@ -102,13 +102,13 @@ Google device IDs and Google agentUserId values are destination/account identifi
 
 ### Discovery and registry changes
 
-HomeAssistantConnect may retrieve Home Assistant device, entity and area registry metadata over WebSocket. Registry data is published as provider-ingress events. HomeMonitoringCore maps imported metadata into the canonical registry. The app does not independently manage Home Assistant's physical area hierarchy.
+HomeAssistantConnect may retrieve Home Assistant device, entity and area registry metadata over WebSocket. Registry data is published as provider-ingress events. the canonical core maps imported metadata into the canonical registry. The app does not independently manage Home Assistant's physical area hierarchy.
 
 Discovery updates the canonical registry. Addition, removal, rename or capability changes emit a canonical registry-change event. The Google adapter can use that event to schedule Request Sync for linked accounts.
 
 ### State changes
 
-REST snapshots, WebSocket state events, MQTT messages and SQS messages enter through their configured HomeAssistantConnect handlers. HomeMonitoringCore validates and interprets the payload, resolves it to canonical state, and emits canonical events. Accepted changes may cause the Google adapter to project updated state and schedule Report State.
+REST snapshots, WebSocket state events, MQTT messages and SQS messages enter through their configured HomeAssistantConnect handlers. the canonical core validates and interprets the payload, resolves it to canonical state, and emits canonical events. Accepted changes may cause the Google adapter to project updated state and schedule Report State.
 
 ### User-initiated QUERY
 

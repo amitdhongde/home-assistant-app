@@ -10,7 +10,7 @@ The runtime is the executable host around provider connectors, the canonical cor
 
 Home Monitoring supports multiple independently configurable provider-ingress paths. For Home Assistant, these include direct REST API retrieval, WebSocket subscriptions, MQTT subscriptions, and an inbound AWS SQS queue populated by an external publisher or bridge. A deployment MAY enable one or several paths.
 
-MQTTConnect may independently subscribe to MQTT providers that are not Home Assistant. Each connector publishes provider-ingress events, which are delivered to HomeMonitoringCore through the internal Laravel queue.
+MQTTConnect may independently subscribe to MQTT providers that are not Home Assistant. Each connector publishes provider-ingress events, which are delivered to the canonical core through the internal Laravel queue.
 
 The external AWS SQS provider queue is distinct from Laravel's internal queue. Laravel may use a database, Redis, or SQS connection for internal queued listeners; this does not make the external provider queue and internal queue the same contract.
 
