@@ -42,7 +42,7 @@ Home Assistant reuses HomeAssistantConnect REST settings:
 
 The check calls /api/ and verifies the expected API response. Container running state alone is not treated as application readiness.
 
-Configure a dedicated, least-privilege Mosquitto account and a dedicated health topic. Its ACL must permit publish and subscribe on SYSTEM_HEALTH_MQTT_HEALTH_TOPIC. The probe uses independent client IDs and a unique non-retained nonce.
+Configure a dedicated, least-privilege Mosquitto account and a dedicated health topic. Its ACL must permit publish and subscribe on SYSTEM_HEALTH_MQTT_HEALTH_TOPIC. The probe uses a unique client ID and nonce; it subscribes before publishing and does not retain the diagnostic message.
 
 | Variable | Purpose |
 |---|---|

@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\SystemHealth\Services;
 
 use Illuminate\Support\Str;
@@ -25,8 +26,7 @@ final class PhpMqttBrokerProbe implements MqttBrokerProbe
         }
 
         $prefix = trim((string) ($configuration['client_id_prefix'] ?? 'home-health-')) ?: 'home-health-';
-        $subscriber = null;
-        $publisher = null;
+        $client = null;
         $nonce = Str::random(48);
         $received = false;
 
@@ -35,48 +35,65 @@ final class PhpMqttBrokerProbe implements MqttBrokerProbe
             ->setKeepAliveInterval(max(5, $timeout))
             ->setUseTls((bool) ($configuration['use_tls'] ?? false));
 
-        if (! empty($configuration['username'])) $settings->setUsername((string) $configuration['username']);
-        if (! empty($configuration['password'])) $settings->setPassword((string) $configuration['password']);
+        if (! empty($configuration['username'])) {
+            $settings->setUsername((string) $configuration['username']);
+        }
+
+        if (! empty($configuration['password'])) {
+            $settings->setPassword((string) $configuration['password']);
+        }
 
         try {
-            $subscriber = new Mqtt3Client($host, $port, $prefix.Str::uuid()->toString(), Mqtt3ProtocolVersion::MQTT_3_1_1);
-            $publisher = new Mqtt3Client($host, $port, $prefix.Str::uuid()->toString(), Mqtt3ProtocolVersion::MQTT_3_1_1);
-            $subscriber->connect($settings, true);
-            $publisher->connect($settings, true);
+            $client = new Mqtt3Client(
+                $host,
+                $port,
+                $prefix.Str::uuid()->toString(),
+                Mqtt3ProtocolVersion::MQTT_3_1_1,
+            );
 
-            $subscriber->subscribe(
+            $client->connect($settings, true);
+
+            // MQTT 3.1.1 routes a client's publication back to that client
+            // when it has an active matching subscription. The outgoing
+            // SUBSCRIBE and PUBLISH packets are queued in this order.
+            $client->subscribe(
                 $topic,
-                function (string $receivedTopic, string $message) use (&$received, $topic, $nonce, $subscriber): void {
+                function (string $receivedTopic, string $message) use (&$received, $topic, $nonce, $client): void {
                     if ($receivedTopic === $topic && hash_equals($nonce, $message)) {
                         $received = true;
-                        $subscriber->interrupt();
+                        $client->interrupt();
                     }
                 },
                 $qos,
             );
 
-            // Flush the subscription before sending the test message.
-            $subscriber->loop(true, true);
-            $publisher->publish($topic, $nonce, $qos, false);
-            $publisher->loop(true, true);
+            // Never retain a one-off diagnostic nonce on the broker.
+            $client->publish($topic, $nonce, $qos, false);
 
-            $subscriber->registerLoopEventHandler(
-                function (Mqtt3Client $client, float $elapsedTime) use ($timeout): void {
-                    if ($elapsedTime >= $timeout) $client->interrupt();
+            $client->registerLoopEventHandler(
+                function (Mqtt3Client $mqttClient, float $elapsedTime) use ($timeout): void {
+                    if ($elapsedTime >= $timeout) {
+                        $mqttClient->interrupt();
+                    }
                 },
             );
-            $subscriber->loop(true);
 
-            if (! $received) throw new RuntimeException('The MQTT health-check message was not received.');
+            // The active subscription intentionally keeps the loop running
+            // until the callback receives the nonce or the timeout interrupts it.
+            $client->loop(true);
+
+            if (! $received) {
+                throw new RuntimeException('The MQTT health-check message was not received before timeout.');
+            }
         } catch (Throwable $exception) {
             throw new RuntimeException('MQTT publish/subscribe health check failed.', previous: $exception);
         } finally {
-            foreach ([$publisher, $subscriber] as $client) {
-                try {
-                    if ($client?->isConnected()) $client->disconnect();
-                } catch (Throwable) {
-                    // Cleanup must not hide a failed health probe.
+            try {
+                if ($client?->isConnected()) {
+                    $client->disconnect();
                 }
+            } catch (Throwable) {
+                // Cleanup must not obscure the health-check result.
             }
         }
     }
