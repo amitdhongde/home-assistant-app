@@ -5,8 +5,7 @@ namespace Modules\SystemHealth\Services;
 use Illuminate\Support\Str;
 use Modules\SystemHealth\Contracts\MqttBrokerProbe;
 use PhpMqtt\Client\ConnectionSettings;
-use PhpMqtt\Client\Mqtt3Client;
-use PhpMqtt\Client\Mqtt3ProtocolVersion;
+use PhpMqtt\Client\MqttClient;
 use RuntimeException;
 use Throwable;
 
@@ -44,18 +43,17 @@ final class PhpMqttBrokerProbe implements MqttBrokerProbe
         }
 
         try {
-            $client = new Mqtt3Client(
+            // php-mqtt/client v2.x exposes MqttClient and protocol constants;
+            // it does not provide Mqtt3Client / Mqtt3ProtocolVersion classes.
+            $client = new MqttClient(
                 $host,
                 $port,
                 $prefix.Str::uuid()->toString(),
-                Mqtt3ProtocolVersion::MQTT_3_1_1,
+                MqttClient::MQTT_3_1_1,
             );
 
             $client->connect($settings, true);
 
-            // MQTT 3.1.1 routes a client's publication back to that client
-            // when it has an active matching subscription. The outgoing
-            // SUBSCRIBE and PUBLISH packets are queued in this order.
             $client->subscribe(
                 $topic,
                 function (string $receivedTopic, string $message) use (&$received, $topic, $nonce, $client): void {
@@ -71,15 +69,14 @@ final class PhpMqttBrokerProbe implements MqttBrokerProbe
             $client->publish($topic, $nonce, $qos, false);
 
             $client->registerLoopEventHandler(
-                function (Mqtt3Client $mqttClient, float $elapsedTime) use ($timeout): void {
+                function (MqttClient $mqttClient, float $elapsedTime) use ($timeout): void {
                     if ($elapsedTime >= $timeout) {
                         $mqttClient->interrupt();
                     }
                 },
             );
 
-            // The active subscription intentionally keeps the loop running
-            // until the callback receives the nonce or the timeout interrupts it.
+            // Run until the broker routes the nonce back or the timeout expires.
             $client->loop(true);
 
             if (! $received) {

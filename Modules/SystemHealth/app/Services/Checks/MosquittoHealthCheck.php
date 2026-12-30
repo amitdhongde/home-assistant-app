@@ -1,6 +1,8 @@
 <?php
+
 namespace Modules\SystemHealth\Services\Checks;
 
+use Illuminate\Support\Facades\Log;
 use Modules\SystemHealth\Contracts\MqttBrokerProbe;
 use Modules\SystemHealth\Contracts\SystemHealthChecker;
 use Modules\SystemHealth\DataObjects\HealthCheckResult;
@@ -39,7 +41,14 @@ final class MosquittoHealthCheck implements SystemHealthChecker
                     'message' => 'Authenticated MQTT publish/subscribe round trip succeeded.',
                     'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
                 ];
-            } catch (Throwable) {
+            } catch (Throwable $exception) {
+                // Keep implementation failures visible in server logs without
+                // returning internal exception details or credentials via the API.
+                Log::warning('SystemHealth MQTT probe failed.', [
+                    'exception_class' => $exception::class,
+                    'reason' => $exception->getMessage(),
+                ]);
+
                 $mqttCheck = [
                     'status' => HealthStatus::Offline->value,
                     'message' => 'MQTT authentication or publish/subscribe round trip failed.',
@@ -56,14 +65,20 @@ final class MosquittoHealthCheck implements SystemHealthChecker
         if ($container !== null) {
             $checks['container'] = $container['check'];
             $containerStatus = HealthStatus::from($container['check']['status']);
-            if ($containerStatus !== HealthStatus::Unknown) $statuses[] = $containerStatus;
+
+            if ($containerStatus !== HealthStatus::Unknown) {
+                $statuses[] = $containerStatus;
+            }
+
             $metrics = $container['metrics'];
         }
 
         $status = HealthStatus::combine($statuses);
 
         return new HealthCheckResult(
-            id: $this->id(), name: $this->name(), status: $status,
+            id: $this->id(),
+            name: $this->name(),
+            status: $status,
             message: match ($status) {
                 HealthStatus::Online => 'Mosquitto is accepting MQTT traffic.',
                 HealthStatus::Offline => 'Mosquitto or its configured container is offline.',
