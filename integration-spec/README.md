@@ -39,7 +39,7 @@ MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are normative requirements.
 ## Core boundaries
 
 1. Provider connectors communicate with external providers over configured transports and publish provider-ingress events.
-2. HomeMonitoringCore interprets provider-ingress payloads, maintains stable identity, capability declarations, state snapshots, freshness, provenance, and source resolution.
+2. the canonical core interprets provider-ingress payloads, maintains stable identity, capability declarations, state snapshots, freshness, provenance, and source resolution.
 3. Destination adapters translate canonical information into destination protocols. The initial destination is Google Home Cloud-to-cloud.
 4. Runtime and transport host interfaces and provide persistence, credentials, scheduling, and delivery. They are deployment choices, not core assumptions.
 

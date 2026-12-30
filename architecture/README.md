@@ -39,7 +39,7 @@ flowchart TD
         HAC["HomeAssistantConnect"]
         MQTTConnect["MQTTConnect"]
         Queue["Laravel internal queue"]
-        Core["HomeMonitoringCore"]
+        Core["Core"]
         Web["Home Monitoring App"]
         HAC --> Queue
         MQTTConnect --> Queue
@@ -88,7 +88,7 @@ The [Home Integration Specification](../integration-spec/README.md) remains the 
 - **Provider:** A system that produces device metadata, state or telemetry, such as Home Assistant, ESPHome or a direct MQTT device.
 - **Transport:** The mechanism that carries provider data to the application: REST, WebSocket, MQTT or SQS for Home Assistant.
 - **Provider connector:** A module that communicates with an external provider and publishes a provider-ingress event.
-- **Provider-ingress event:** A transport-aware source envelope consumed and interpreted by HomeMonitoringCore.
+- **Provider-ingress event:** A transport-aware source envelope consumed and interpreted by Core.
 - **Canonical core:** Framework-independent concepts and rules for devices, capabilities, measurements, provenance, freshness and quality.
 - **Laravel job:** An internal asynchronous unit of work dispatched after provider-event acceptance. It is not the external telemetry protocol.
 - **Read-only integration:** A provider connection that retrieves and receives metadata/state but does not issue device commands or change provider configuration.

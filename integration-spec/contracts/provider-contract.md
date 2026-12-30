@@ -6,7 +6,7 @@ Specification: 0.1.2
 
 A provider connector communicates with an external provider through one or more configured transports and publishes a provider-ingress event. The contract is language-neutral; implementations may expose transport handlers as methods, messages, callbacks, listeners, or an equivalent mechanism.
 
-The connector owns provider communication, transport-level authentication and handling, and event publication. HomeMonitoringCore owns canonical device identity, capability interpretation, measurement validation, source authority, state resolution, and persistence.
+The connector owns provider communication, transport-level authentication and handling, and event publication. the canonical core owns canonical device identity, capability interpretation, measurement validation, source authority, state resolution, and persistence.
 
 ## Supported Home Assistant transports
 
@@ -49,7 +49,7 @@ Consumers MUST tolerate duplicate and out-of-order events. Event IDs SHOULD be p
 
 ## Canonical interpretation
 
-HomeMonitoringCore consumes provider-ingress events and:
+the canonical core consumes provider-ingress events and:
 - identifies or maps canonical devices using explicit provider references;
 - interprets provider-specific entities and payloads;
 - validates capability declarations and measurements;

@@ -33,14 +33,14 @@ This roadmap implements the accepted decisions in small, verifiable increments. 
 
 ## Milestone 2 — Core ingestion and queue
 
-- [ ] Implement HomeMonitoringCore listeners for provider-ingress events.
+- [ ] Implement Core listeners for provider-ingress events.
 - [ ] Normalize provider metadata and state into the canonical schemas.
 - [ ] Dispatch expensive canonical processing through Laravel's queue abstraction.
 - [ ] Implement idempotency and duplicate handling.
 - [ ] Handle out-of-order events, stale data, invalid values and unsupported schema versions.
 - [ ] Configure retries, failed-job handling, acknowledgement ordering and observability.
 
-**Exit criteria:** HomeMonitoringCore processes events from any enabled transport without depending on the transport implementation.
+**Exit criteria:** Core processes events from any enabled transport without depending on the transport implementation.
 
 ## Milestone 3 — Canonical persistence and first vertical slice
 

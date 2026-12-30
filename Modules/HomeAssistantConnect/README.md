@@ -51,7 +51,7 @@ Modules\HomeAssistantConnect\Events\HomeAssistantDataReceivedEvent. Its
 providerEvent property follows the
 [provider-ingress-event JSON Schema](../../integration-spec/schemas/provider-ingress-event.schema.json).
 Consumers register listeners in their own module EventServiceProvider.
-HomeMonitorCore accepts the envelope as a typed ProviderIngressEvent; canonical
+Core accepts the envelope as a typed ProviderIngressEvent; canonical
 device mapping, measurement validation and source resolution remain core work.
 
 ## Configuration

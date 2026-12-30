@@ -20,9 +20,9 @@ The transport choice must not change canonical device identity, measurement hist
    - An inbound AWS SQS listener for data forwarded by an external publisher or bridge.
 2. A deployment MAY enable one or several transports. No one transport is mandatory for all deployments.
 3. HomeAssistantConnect is responsible for provider communication, transport-level handling and publishing a provider-ingress event. It does not own canonical monitoring rules or persistence.
-4. All four transports publish the same provider-ingress envelope. The transport and message type are recorded as metadata; canonical interpretation is performed by HomeMonitoringCore.
+4. All four transports publish the same provider-ingress envelope. The transport and message type are recorded as metadata; canonical interpretation is performed by Core.
 5. MQTTConnect remains a separate module for MQTT-connected providers that are not necessarily Home Assistant.
-6. HomeMonitoringCore owns canonical device identity, capability interpretation, measurement validation, state resolution and persistence.
+6. Core owns canonical device identity, capability interpretation, measurement validation, state resolution and persistence.
 7. The external SQS provider queue is distinct from Laravel's internal queue, even when Laravel itself uses SQS for queued listeners.
 8. The application remains read-only. HomeAssistantConnect MUST NOT invoke Home Assistant command/service endpoints or modify Home Assistant configuration.
 9. Provider credentials and transport permissions MUST be least-privilege and scoped to the selected Home Assistant installation.

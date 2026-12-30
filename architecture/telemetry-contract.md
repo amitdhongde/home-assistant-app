@@ -11,7 +11,7 @@ There are three distinct representations:
 
 1. **Transport payload:** The message received from REST, WebSocket, MQTT or SQS.
 2. **Provider-ingress event:** The transport-aware envelope published by the provider connector. It follows provider-ingress-event.schema.json.
-3. **Canonical provider event/measurement/state:** The canonical records produced by HomeMonitoringCore after interpreting the provider-ingress payload.
+3. **Canonical provider event/measurement/state:** The canonical records produced by Core after interpreting the provider-ingress payload.
 
 Transport delivery metadata MUST NOT become canonical device identity.
 
@@ -56,9 +56,9 @@ The values are illustrative. The example uses capability identifier water.level_
 | eventType | Required | Event name from the canonical provider-event contract |
 | observedAt | Nullable | Actual source observation time, if known; MUST NOT be fabricated |
 | sequence | Nullable | Source sequence/counter when available |
-| payload | Required | Event-specific data; interpreted by HomeMonitoringCore |
+| payload | Required | Event-specific data; interpreted by Core |
 
-The consumer assigns receivedAt when it receives the message. It MUST NOT trust a publisher-supplied receipt time as the consumer's actual receipt time. The connector wraps the received transport payload in a provider-ingress event; HomeMonitoringCore performs canonical mapping and validation.
+The consumer assigns receivedAt when it receives the message. It MUST NOT trust a publisher-supplied receipt time as the consumer's actual receipt time. The connector wraps the received transport payload in a provider-ingress event; Core performs canonical mapping and validation.
 
 ## Event types
 
@@ -107,7 +107,7 @@ The provider connector MUST:
 - Apply configured payload size and transport-level safety limits.
 - Avoid logging credentials or unbounded message bodies.
 
-HomeMonitoringCore MUST:
+Core MUST:
 - Validate canonical event and measurement data against the canonical schemas and capability registry.
 - Preserve observation, publish and application receipt timestamps separately.
 - Quarantine or safely reject invalid messages without logging secrets or unbounded payload content.
