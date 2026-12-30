@@ -4,11 +4,11 @@ namespace Modules\SystemHealth\Enums;
 
 enum HealthStatus: string
 {
-    case ONLINE = 'online';
-    case OFFLINE = 'offline';
-    case DEGRADED = 'degraded';
-    case UNKNOWN = 'unknown';
-    case STALE = 'stale';
+    case Online = 'online';
+    case Offline = 'offline';
+    case Degraded = 'degraded';
+    case Unknown = 'unknown';
+    case Stale = 'stale';
 
     /**
      * @param list<self> $statuses

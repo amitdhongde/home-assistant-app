@@ -46,7 +46,7 @@ final class SystemHealthService
                 $results[] = (new HealthCheckResult(
                     id: $checker->id(),
                     name: $checker->name(),
-                    status: HealthStatus::UNKNOWN,
+                    status: HealthStatus::Unknown,
                     message: 'The health check could not be completed.',
                     responseTimeMs: null,
                     checkedAt: now()->toIso8601String(),
@@ -97,12 +97,12 @@ final class SystemHealthService
         if ($ageSeconds > max(1, (int) config('systemhealth.stale_after_seconds', 120))) {
             foreach ($snapshot['targets'] as &$target) {
                 $target['last_known_status'] = $target['status'];
-                $target['status'] = HealthStatus::STALE->value;
+                $target['status'] = HealthStatus::Stale->value;
                 $target['message'] = 'The last health check is older than the allowed freshness window.';
             }
 
             unset($target);
-            $snapshot['overall_status'] = HealthStatus::STALE->value;
+            $snapshot['overall_status'] = HealthStatus::Stale->value;
         }
 
         return $snapshot;
@@ -133,7 +133,7 @@ final class SystemHealthService
             $targets[] = (new HealthCheckResult(
                 id: $checker->id(),
                 name: $checker->name(),
-                status: HealthStatus::UNKNOWN,
+                status: HealthStatus::Unknown,
                 message: 'No scheduled health check has completed yet.',
                 responseTimeMs: null,
                 checkedAt: null,
@@ -141,7 +141,7 @@ final class SystemHealthService
         }
 
         return [
-            'overall_status' => HealthStatus::UNKNOWN->value,
+            'overall_status' => HealthStatus::Unknown->value,
             'checked_at' => null,
             'age_seconds' => null,
             'targets' => $targets,

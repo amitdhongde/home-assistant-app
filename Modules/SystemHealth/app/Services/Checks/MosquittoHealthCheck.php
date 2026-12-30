@@ -35,7 +35,7 @@ final class MosquittoHealthCheck implements SystemHealthChecker
 
         if ($host === '') {
             $mqttCheck = [
-                'status' => HealthStatus::UNKNOWN->value,
+                'status' => HealthStatus::Unknown->value,
                 'message' => 'The MQTT broker host is not configured.',
                 'response_time_ms' => null,
             ];
@@ -44,13 +44,13 @@ final class MosquittoHealthCheck implements SystemHealthChecker
                 $this->mqttBrokerProbe->connect($configuration);
 
                 $mqttCheck = [
-                    'status' => HealthStatus::ONLINE->value,
+                    'status' => HealthStatus::Online->value,
                     'message' => 'MQTT connection and authentication succeeded.',
                     'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
                 ];
             } catch (Throwable) {
                 $mqttCheck = [
-                    'status' => HealthStatus::OFFLINE->value,
+                    'status' => HealthStatus::Offline->value,
                     'message' => 'An MQTT session could not be established.',
                     'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
                 ];
@@ -76,11 +76,11 @@ final class MosquittoHealthCheck implements SystemHealthChecker
             name: $this->name(),
             status: $status,
             message: match ($status) {
-                HealthStatus::ONLINE => 'Mosquitto accepted an MQTT connection.',
-                HealthStatus::OFFLINE => 'Mosquitto or its container is offline.',
-                HealthStatus::DEGRADED => 'Mosquitto is reachable with a health warning.',
-                HealthStatus::STALE => 'Mosquitto health data is stale.',
-                HealthStatus::UNKNOWN => 'Mosquitto health checks are not fully configured.',
+                HealthStatus::Online => 'Mosquitto accepted an MQTT connection.',
+                HealthStatus::Offline => 'Mosquitto or its container is offline.',
+                HealthStatus::Degraded => 'Mosquitto is reachable with a health warning.',
+                HealthStatus::Stale => 'Mosquitto health data is stale.',
+                HealthStatus::Unknown => 'Mosquitto health checks are not fully configured.',
             },
             responseTimeMs: $mqttCheck['response_time_ms'] ?? ($checks['container']['response_time_ms'] ?? null),
             checkedAt: now()->toIso8601String(),

@@ -31,7 +31,7 @@ final class RaspberryPiHealthCheck implements SystemHealthChecker
             return new HealthCheckResult(
                 id: $this->id(),
                 name: $this->name(),
-                status: HealthStatus::UNKNOWN,
+                status: HealthStatus::Unknown,
                 message: 'The Node Exporter metrics URL is not configured.',
                 responseTimeMs: null,
                 checkedAt: now()->toIso8601String(),
@@ -47,7 +47,7 @@ final class RaspberryPiHealthCheck implements SystemHealthChecker
                 return new HealthCheckResult(
                     id: $this->id(),
                     name: $this->name(),
-                    status: HealthStatus::DEGRADED,
+                    status: HealthStatus::Degraded,
                     message: 'Node Exporter returned an unsuccessful response.',
                     responseTimeMs: (int) round((microtime(true) - $startedAt) * 1000),
                     checkedAt: now()->toIso8601String(),
@@ -60,13 +60,13 @@ final class RaspberryPiHealthCheck implements SystemHealthChecker
             return new HealthCheckResult(
                 id: $this->id(),
                 name: $this->name(),
-                status: HealthStatus::ONLINE,
+                status: HealthStatus::Online,
                 message: 'Raspberry Pi metrics are available.',
                 responseTimeMs: (int) round((microtime(true) - $startedAt) * 1000),
                 checkedAt: now()->toIso8601String(),
                 checks: [
                     'node_exporter' => [
-                        'status' => HealthStatus::ONLINE->value,
+                        'status' => HealthStatus::Online->value,
                         'message' => 'Node Exporter is responding.',
                     ],
                 ],
@@ -76,7 +76,7 @@ final class RaspberryPiHealthCheck implements SystemHealthChecker
             return new HealthCheckResult(
                 id: $this->id(),
                 name: $this->name(),
-                status: HealthStatus::OFFLINE,
+                status: HealthStatus::Offline,
                 message: 'The Raspberry Pi metrics endpoint could not be reached.',
                 responseTimeMs: (int) round((microtime(true) - $startedAt) * 1000),
                 checkedAt: now()->toIso8601String(),
@@ -85,7 +85,7 @@ final class RaspberryPiHealthCheck implements SystemHealthChecker
             return new HealthCheckResult(
                 id: $this->id(),
                 name: $this->name(),
-                status: HealthStatus::DEGRADED,
+                status: HealthStatus::Degraded,
                 message: 'Raspberry Pi metrics could not be interpreted.',
                 responseTimeMs: (int) round((microtime(true) - $startedAt) * 1000),
                 checkedAt: now()->toIso8601String(),

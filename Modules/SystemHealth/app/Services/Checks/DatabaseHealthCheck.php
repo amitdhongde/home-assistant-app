@@ -35,13 +35,13 @@ final class DatabaseHealthCheck implements SystemHealthChecker
             DB::connection($connectionName)->selectOne('SELECT 1');
 
             $databaseCheck = [
-                'status' => HealthStatus::ONLINE->value,
+                'status' => HealthStatus::Online->value,
                 'message' => 'The database accepted a connection and query.',
                 'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
             ];
         } catch (Throwable) {
             $databaseCheck = [
-                'status' => HealthStatus::OFFLINE->value,
+                'status' => HealthStatus::Offline->value,
                 'message' => 'The database connection or health query failed.',
                 'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
             ];
@@ -69,11 +69,11 @@ final class DatabaseHealthCheck implements SystemHealthChecker
             name: $this->name(),
             status: $status,
             message: match ($status) {
-                HealthStatus::ONLINE => 'The database is responding.',
-                HealthStatus::OFFLINE => 'The database or its configured container is offline.',
-                HealthStatus::DEGRADED => 'The database is responding with a health warning.',
-                HealthStatus::STALE => 'Database health data is stale.',
-                HealthStatus::UNKNOWN => 'Database health checks are not fully configured.',
+                HealthStatus::Online => 'The database is responding.',
+                HealthStatus::Offline => 'The database or its configured container is offline.',
+                HealthStatus::Degraded => 'The database is responding with a health warning.',
+                HealthStatus::Stale => 'Database health data is stale.',
+                HealthStatus::Unknown => 'Database health checks are not fully configured.',
             },
             responseTimeMs: $databaseCheck['response_time_ms'] ?? ($checks['container']['response_time_ms'] ?? null),
             checkedAt: now()->toIso8601String(),

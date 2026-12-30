@@ -34,7 +34,7 @@ final class DockerContainerInspector
 
             if ($response->notFound()) {
                 return $this->result(
-                    HealthStatus::OFFLINE,
+                    HealthStatus::Offline,
                     'The configured container was not found.',
                     (int) round((microtime(true) - $startedAt) * 1000),
                     'not-found',
@@ -44,7 +44,7 @@ final class DockerContainerInspector
 
             if (! $response->successful()) {
                 return $this->result(
-                    HealthStatus::UNKNOWN,
+                    HealthStatus::Unknown,
                     'Container inspection is unavailable.',
                     (int) round((microtime(true) - $startedAt) * 1000),
                     'unknown',
@@ -59,14 +59,14 @@ final class DockerContainerInspector
             $containerState = (string) ($state['Status'] ?? ($running ? 'running' : 'unknown'));
 
             $status = ! $running
-                ? HealthStatus::OFFLINE
+                ? HealthStatus::Offline
                 : ($healthStatus === 'unhealthy' || $healthStatus === 'starting'
-                    ? HealthStatus::DEGRADED
-                    : HealthStatus::ONLINE);
+                    ? HealthStatus::Degraded
+                    : HealthStatus::Online);
 
             $message = match ($status) {
-                HealthStatus::OFFLINE => 'The container is not running.',
-                HealthStatus::DEGRADED => 'The container health check is not healthy.',
+                HealthStatus::Offline => 'The container is not running.',
+                HealthStatus::Degraded => 'The container health check is not healthy.',
                 default => 'The container is running.',
             };
 
@@ -92,7 +92,7 @@ final class DockerContainerInspector
             ];
         } catch (ConnectionException) {
             return $this->result(
-                HealthStatus::UNKNOWN,
+                HealthStatus::Unknown,
                 'The Docker API proxy is unreachable.',
                 (int) round((microtime(true) - $startedAt) * 1000),
                 'unknown',
@@ -100,7 +100,7 @@ final class DockerContainerInspector
             );
         } catch (Throwable) {
             return $this->result(
-                HealthStatus::UNKNOWN,
+                HealthStatus::Unknown,
                 'Container inspection could not be completed.',
                 (int) round((microtime(true) - $startedAt) * 1000),
                 'unknown',

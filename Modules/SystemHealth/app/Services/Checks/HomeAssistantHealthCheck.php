@@ -36,7 +36,7 @@ final class HomeAssistantHealthCheck implements SystemHealthChecker
 
         if ($baseUrl === '' || $accessToken === '') {
             $apiCheck = [
-                'status' => HealthStatus::UNKNOWN->value,
+                'status' => HealthStatus::Unknown->value,
                 'message' => 'Home Assistant URL and access token are not configured.',
                 'response_time_ms' => null,
             ];
@@ -49,8 +49,8 @@ final class HomeAssistantHealthCheck implements SystemHealthChecker
                     ->get($baseUrl.'/api/');
 
                 $apiStatus = $response->successful()
-                    ? HealthStatus::ONLINE
-                    : HealthStatus::DEGRADED;
+                    ? HealthStatus::Online
+                    : HealthStatus::Degraded;
 
                 $apiCheck = [
                     'status' => $apiStatus->value,
@@ -62,13 +62,13 @@ final class HomeAssistantHealthCheck implements SystemHealthChecker
                 ];
             } catch (ConnectionException) {
                 $apiCheck = [
-                    'status' => HealthStatus::OFFLINE->value,
+                    'status' => HealthStatus::Offline->value,
                     'message' => 'Home Assistant API could not be reached.',
                     'response_time_ms' => (int) round((microtime(true) - $apiStartedAt) * 1000),
                 ];
             } catch (Throwable) {
                 $apiCheck = [
-                    'status' => HealthStatus::DEGRADED->value,
+                    'status' => HealthStatus::Degraded->value,
                     'message' => 'Home Assistant API check could not be completed.',
                     'response_time_ms' => (int) round((microtime(true) - $apiStartedAt) * 1000),
                 ];
@@ -94,11 +94,11 @@ final class HomeAssistantHealthCheck implements SystemHealthChecker
             name: $this->name(),
             status: $status,
             message: match ($status) {
-                HealthStatus::ONLINE => 'Home Assistant is responding.',
-                HealthStatus::OFFLINE => 'Home Assistant or its container is offline.',
-                HealthStatus::DEGRADED => 'Home Assistant is responding with a health warning.',
-                HealthStatus::STALE => 'Home Assistant health data is stale.',
-                HealthStatus::UNKNOWN => 'Home Assistant health checks are not fully configured.',
+                HealthStatus::Online => 'Home Assistant is responding.',
+                HealthStatus::Offline => 'Home Assistant or its container is offline.',
+                HealthStatus::Degraded => 'Home Assistant is responding with a health warning.',
+                HealthStatus::Stale => 'Home Assistant health data is stale.',
+                HealthStatus::Unknown => 'Home Assistant health checks are not fully configured.',
             },
             responseTimeMs: $apiCheck['response_time_ms'] ?? ($checks['container']['response_time_ms'] ?? null),
             checkedAt: now()->toIso8601String(),
