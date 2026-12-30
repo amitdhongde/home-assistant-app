@@ -1,4 +1,5 @@
 <?php
+
 return [
     'cache_store' => env('SYSTEM_HEALTH_CACHE_STORE', 'file'),
     'stale_after_seconds' => max(30, (int) env('SYSTEM_HEALTH_STALE_AFTER_SECONDS', 120)),
@@ -31,7 +32,16 @@ return [
         'use_tls' => (bool) env('SYSTEM_HEALTH_MQTT_USE_TLS', false),
     ],
     'raspberry_pi' => [
-        'node_exporter_url' => env('SYSTEM_HEALTH_NODE_EXPORTER_URL'),
+        'ssh' => [
+            'host' => env('SYSTEM_HEALTH_RASPBERRY_PI_HOST'),
+            'port' => (int) env('SYSTEM_HEALTH_RASPBERRY_PI_PORT', 22),
+            'username' => env('SYSTEM_HEALTH_RASPBERRY_PI_USERNAME'),
+            'private_key_path' => env('SYSTEM_HEALTH_RASPBERRY_PI_PRIVATE_KEY_PATH'),
+            'known_hosts_path' => env('SYSTEM_HEALTH_RASPBERRY_PI_KNOWN_HOSTS_PATH'),
+            'binary' => env('SYSTEM_HEALTH_RASPBERRY_PI_SSH_BINARY', 'ssh'),
+            'connect_timeout_seconds' => max(1, (int) env('SYSTEM_HEALTH_RASPBERRY_PI_CONNECT_TIMEOUT', 5)),
+            'command_timeout_seconds' => max(5, (int) env('SYSTEM_HEALTH_RASPBERRY_PI_COMMAND_TIMEOUT', 12)),
+        ],
     ],
     'database' => [
         'connection' => env('SYSTEM_HEALTH_DATABASE_CONNECTION'),

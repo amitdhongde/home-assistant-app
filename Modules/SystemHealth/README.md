@@ -8,7 +8,7 @@ SystemHealth monitors infrastructure used by Home Monitoring App. It is separate
 |---|---|---|
 | Home Assistant | Authenticated GET /api/ and expected API response; optional container state/health | Container CPU and memory |
 | Mosquitto | Authenticated MQTT publish/subscribe round trip on a dedicated topic; optional container state/health | Container CPU and memory |
-| Raspberry Pi 5 | Node Exporter metrics endpoint heartbeat | CPU, memory, root filesystem, temperature when exported, uptime |
+| Raspberry Pi 5 | Restricted SSH command using native Raspberry Pi OS/Linux interfaces | CPU, load, memory, swap, root filesystem/inodes, CPU/PMIC temperatures, uptime, power/throttling flags |
 | Database | SELECT 1 on the configured Laravel connection | Database container metrics or a separate database host's Node Exporter metrics |
 
 ## Status model
@@ -50,7 +50,10 @@ Configure a dedicated, least-privilege Mosquitto account and a dedicated health 
 | SYSTEM_HEALTH_MQTT_USERNAME, SYSTEM_HEALTH_MQTT_PASSWORD | Dedicated health-check identity |
 | SYSTEM_HEALTH_MQTT_HEALTH_TOPIC, SYSTEM_HEALTH_MQTT_QOS | Round-trip topic and QoS |
 | SYSTEM_HEALTH_MQTT_CLIENT_ID_PREFIX, SYSTEM_HEALTH_MQTT_CONNECT_TIMEOUT, SYSTEM_HEALTH_MQTT_USE_TLS | MQTT client options |
-| SYSTEM_HEALTH_NODE_EXPORTER_URL | Node Exporter /metrics URL reachable by Laravel |
+| SYSTEM_HEALTH_RASPBERRY_PI_HOST, SYSTEM_HEALTH_RASPBERRY_PI_PORT | Raspberry Pi SSH address |
+| SYSTEM_HEALTH_RASPBERRY_PI_USERNAME | Dedicated restricted SSH account |
+| SYSTEM_HEALTH_RASPBERRY_PI_PRIVATE_KEY_PATH, SYSTEM_HEALTH_RASPBERRY_PI_KNOWN_HOSTS_PATH | Private key and pinned SSH host keys readable by the Laravel runtime |
+| SYSTEM_HEALTH_RASPBERRY_PI_CONNECT_TIMEOUT, SYSTEM_HEALTH_RASPBERRY_PI_COMMAND_TIMEOUT | SSH connection and command timeouts |
 | SYSTEM_HEALTH_DOCKER_API_URL | Restricted Docker API proxy |
 | SYSTEM_HEALTH_HOME_ASSISTANT_CONTAINER, SYSTEM_HEALTH_MQTT_CONTAINER, SYSTEM_HEALTH_DATABASE_CONTAINER | Container names/IDs visible to the proxy |
 | SYSTEM_HEALTH_DATABASE_CONNECTION | Database connection to test; defaults to Laravel's default |
@@ -63,9 +66,66 @@ Configure a dedicated, least-privilege Mosquitto account and a dedicated health 
 
 Laravel must not mount /var/run/docker.sock or call an unrestricted Docker API. Container status and /stats data are obtained only through a restricted Docker API proxy. The proxy should allow only read-only inspect and one-shot stats operations for configured targets. Docker State.Running and State.Health.Status are reported separately.
 
-Install Prometheus Node Exporter on Raspberry Pi OS and configure SYSTEM_HEALTH_NODE_EXPORTER_URL with a URL reachable from the Laravel runtime. In Docker, 127.0.0.1 refers to the Laravel container, not the Pi host. Allow only the necessary metrics path from the application network. CPU is calculated from counter deltas and is unavailable on the first sample; memory and filesystem metrics are returned when present. Temperature is optional and depends on exported node_hwmon_temp_celsius.
+### Raspberry Pi native metrics over SSH
 
-For a separate database host, set SYSTEM_HEALTH_DATABASE_NODE_EXPORTER_URL; for a database container, set SYSTEM_HEALTH_DATABASE_CONTAINER.
+Raspberry Pi monitoring does not depend on where Laravel runs. Laravel invokes the OpenSSH client and connects to a dedicated account on the monitored Pi. The account is restricted to a fixed, read-only metrics command; Laravel does not send a shell command and does not require Node Exporter.
+
+The remote script is provided at `resources/raspberry-pi/system-health-metrics.py`. Install it on the Pi as a root-owned executable:
+
+```bash
+sudo install -D -o root -g root -m 0755 system-health-metrics.py \
+  /usr/local/libexec/home-monitoring/system-health-metrics
+```
+
+The script uses Python 3 standard-library interfaces: `/proc/stat`, `/proc/meminfo`, `/proc/uptime`, `/proc/loadavg`, filesystem statistics and `vcgencmd`. It returns one versioned JSON document. It does not change system configuration or start/stop services. The SSH account should be added to the `video` group so `vcgencmd` can access Raspberry Pi hardware telemetry where that device is group-restricted:
+
+```bash
+sudo usermod -aG video home-monitoring-health
+```
+
+Create a dedicated service account with a valid account password, then disable password authentication for this account using an SSH `Match User` block. Append this block at the end of `/etc/ssh/sshd_config` (adjust the account name if changed):
+
+```text
+Match User home-monitoring-health
+    AuthenticationMethods publickey
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    AllowTcpForwarding no
+    AllowAgentForwarding no
+    X11Forwarding no
+    PermitTTY no
+    PermitTunnel no
+    ForceCommand /usr/local/libexec/home-monitoring/system-health-metrics
+```
+
+Install the Laravel public key in the service account's `authorized_keys`, using per-key restrictions as well:
+
+```text
+restrict,command="/usr/local/libexec/home-monitoring/system-health-metrics" ssh-ed25519 AAAA... home-monitoring-health
+```
+
+Ensure the account's `.ssh` directory is mode `0700` and `authorized_keys` is mode `0600`, owned by the service account. Validate and reload SSH after editing:
+
+```bash
+sudo sshd -t
+sudo systemctl reload ssh
+```
+
+On the Laravel host, generate a dedicated Ed25519 key pair for the OS user running Laravel. Protect the private key with mode `0600`. Add the Pi host key to a dedicated known-hosts file and verify its fingerprint against the fingerprint shown locally on the Pi (`sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`). Do not treat `ssh-keyscan` alone as host-key verification.
+
+Configure the following variables in Laravel's environment:
+
+- `SYSTEM_HEALTH_RASPBERRY_PI_HOST`
+- `SYSTEM_HEALTH_RASPBERRY_PI_PORT`
+- `SYSTEM_HEALTH_RASPBERRY_PI_USERNAME`
+- `SYSTEM_HEALTH_RASPBERRY_PI_PRIVATE_KEY_PATH`
+- `SYSTEM_HEALTH_RASPBERRY_PI_KNOWN_HOSTS_PATH`
+
+The Laravel runtime needs the OpenSSH client, permission to read the private key and known-hosts file, and network access to the Pi's SSH port. For containerised Laravel, install the SSH client in the app container and mount the key and known-hosts file read-only. The collector enforces public-key authentication, strict host-key verification, a pinned known-hosts file, no agent, no forwarding, no TTY and bounded connection/command timeouts.
+
+CPU percentage is calculated from successive `/proc/stat` samples and is therefore omitted on the first sample. Historical `vcgencmd get_throttled` flags are exposed separately from current flags; historical events alone do not mark the current Pi status degraded. Active undervoltage, frequency capping, throttling or soft temperature-limit flags do mark it degraded.
+
+For a separate database host, set `SYSTEM_HEALTH_DATABASE_NODE_EXPORTER_URL`; for a database container, set `SYSTEM_HEALTH_DATABASE_CONTAINER`.
 
 ## Running checks
 
