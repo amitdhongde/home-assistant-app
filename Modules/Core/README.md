@@ -1,8 +1,9 @@
 # Core
 
-Core is the provider-independent core of Home Monitoring. It
-consumes provider-ingress events from modules such as HomeAssistantConnect and
-defines canonical device, capability, measurement and state models.
+Core is the provider-independent domain module of Home Monitoring. It
+consumes provider-ingress events from integration modules such as
+HomeAssistantConnect and MQTTConnect, and owns canonical device, capability,
+measurement and state concepts.
 
 This first implementation establishes the typed ingress boundary. It does not
 yet persist records, discover or reconcile devices, map provider entities to
