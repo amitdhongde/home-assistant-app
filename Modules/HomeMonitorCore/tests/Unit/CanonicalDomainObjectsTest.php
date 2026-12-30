@@ -12,9 +12,9 @@ use Modules\HomeMonitorCore\Domain\ValueObjects\Measurement;
 use Modules\HomeMonitorCore\DataObjects\ProviderIngressEvent;
 use PHPUnit\Framework\TestCase;
 
-class CanonicalModelsTest extends TestCase
+class CanonicalDomainObjectsTest extends TestCase
 {
-    public function test_device_model_round_trips_canonical_provider_references(): void
+    public function test_device_domain object_round_trips_canonical_provider_references(): void
     {
         $device = Device::fromArray([
             'id' => 'water-tank.parking-drinking',
@@ -36,7 +36,7 @@ class CanonicalModelsTest extends TestCase
         self::assertSame('water.volume', $device->toArray()['capabilities'][1]);
     }
 
-    public function test_capability_model_preserves_destination_projection_metadata(): void
+    public function test_capability_domain object_preserves_destination_projection_metadata(): void
     {
         $capability = Capability::fromArray([
             'id' => 'water.level_percentage',

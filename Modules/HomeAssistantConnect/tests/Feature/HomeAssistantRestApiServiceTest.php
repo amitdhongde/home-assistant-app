@@ -28,7 +28,7 @@ class HomeAssistantRestApiServiceTest extends TestCase
         );
     }
 
-    public function test_it_retrieves_states_as_models_and_publishes_a_snapshot_event(): void
+    public function test_it_retrieves_states_as_data_objects_and_publishes_a_snapshot_event(): void
     {
         $states = [
             [
@@ -74,7 +74,7 @@ class HomeAssistantRestApiServiceTest extends TestCase
         );
     }
 
-    public function test_it_retrieves_and_publishes_a_single_entity_state_model(): void
+    public function test_it_retrieves_and_publishes_a_single_entity_state_data_object(): void
     {
         $entityId = 'sensor.parking_water_tank_water_distance';
         $state = [
@@ -135,7 +135,7 @@ class HomeAssistantRestApiServiceTest extends TestCase
         $this->assertSame(2, $events[0]->listenerCount);
     }
 
-    public function test_it_retrieves_history_as_entity_grouped_history_state_models(): void
+    public function test_it_retrieves_history_as_entity_grouped_history_state_data_objects(): void
     {
         $this->configureHomeAssistantRest();
 
@@ -158,7 +158,7 @@ class HomeAssistantRestApiServiceTest extends TestCase
         $this->assertSame('sensor.tank_distance', $history[0][1]->entityId);
     }
 
-    public function test_it_retrieves_logbook_entries_as_models(): void
+    public function test_it_retrieves_logbook_entries_as_data_objects(): void
     {
         $this->configureHomeAssistantRest();
 

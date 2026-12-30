@@ -5,9 +5,9 @@ namespace Modules\HomeAssistantConnect\DataObjects\Responses;
 use JsonSerializable;
 
 /**
- * Base class for immutable Home Assistant API response DTOs.
+ * Base class for immutable Home Assistant API response data objects.
  *
- * These are response models, not Eloquent models. The original response
+ * These are response data objects, not Eloquent models. The original response
  * fields are retained so provider-specific data is not lost during mapping.
  */
 abstract class HomeAssistantResponseDataObject implements JsonSerializable

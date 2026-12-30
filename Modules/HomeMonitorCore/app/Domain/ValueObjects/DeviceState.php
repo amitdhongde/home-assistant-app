@@ -4,7 +4,7 @@ namespace Modules\HomeMonitorCore\Domain\ValueObjects;
 
 use InvalidArgumentException;
 use Modules\HomeMonitorCore\DataObjects\AbstractDataObject;
-use Modules\HomeMonitorCore\Domain\ValueObjects\Measurement;
+
 use Modules\HomeMonitorCore\Enums\DeviceAvailability;
 
 /**

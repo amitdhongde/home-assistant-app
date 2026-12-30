@@ -11,11 +11,11 @@ use Modules\HomeAssistantConnect\DataObjects\Responses\Sensor;
 use Modules\HomeAssistantConnect\DataObjects\Responses\State;
 use PHPUnit\Framework\TestCase;
 
-class HomeAssistantResponseModelsTest extends TestCase
+class HomeAssistantResponseDataObjectsTest extends TestCase
 {
-    public function test_it_maps_display_registry_entries_to_entity_and_sensor_models(): void
+    public function test_it_maps_display_registry_entries_to_entity_and_sensor_data objects(): void
     {
-        $models = Entity::mapDisplayRegistryResponse([
+        $data objects = Entity::mapDisplayRegistryResponse([
             'result' => [
                 'entity_categories' => ['0' => 'diagnostic'],
                 'entities' => [
@@ -25,13 +25,13 @@ class HomeAssistantResponseModelsTest extends TestCase
             ],
         ]);
 
-        self::assertCount(2, $models);
-        self::assertInstanceOf(Entity::class, $models[0]);
-        self::assertNotInstanceOf(Sensor::class, $models[0]);
-        self::assertInstanceOf(Sensor::class, $models[1]);
-        self::assertSame(2, $models[1]->displayPrecision);
-        self::assertSame('diagnostic', $models[1]->entityCategory);
-        self::assertSame('sensor.living_room_signal', $models[1]->entityId);
+        self::assertCount(2, $data objects);
+        self::assertInstanceOf(Entity::class, $data objects[0]);
+        self::assertNotInstanceOf(Sensor::class, $data objects[0]);
+        self::assertInstanceOf(Sensor::class, $data objects[1]);
+        self::assertSame(2, $data objects[1]->displayPrecision);
+        self::assertSame('diagnostic', $data objects[1]->entityCategory);
+        self::assertSame('sensor.living_room_signal', $data objects[1]->entityId);
     }
 
     public function test_it_maps_a_current_state_and_preserves_the_original_response(): void

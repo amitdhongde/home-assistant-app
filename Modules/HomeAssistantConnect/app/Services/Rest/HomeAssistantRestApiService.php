@@ -22,7 +22,7 @@ final class HomeAssistantRestApiService
     }
 
     /**
-     * Retrieve current states as typed response models.
+     * Retrieve current states as typed response data objects.
      *
      * @return list<State>
      */

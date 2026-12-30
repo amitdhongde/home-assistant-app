@@ -75,7 +75,7 @@ class Entity extends HomeAssistantResponseDataObject
 
     /**
      * Map the result of config/entity_registry/list_for_display to Entity and
-     * Sensor response models.
+     * Sensor response data objects.
      *
      * @param array<string, mixed> $response WebSocket command response or its result object.
      * @return list<Entity>

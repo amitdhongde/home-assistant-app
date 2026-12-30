@@ -41,7 +41,7 @@ final class Device extends AbstractDataObject
 
         foreach ($providerReferences as $reference) {
             if (! $reference instanceof ProviderReference) {
-                throw new InvalidArgumentException('Device providerReferences must contain ProviderReference models.');
+                throw new InvalidArgumentException('Device providerReferences must contain ProviderReference data objects.');
             }
         }
 

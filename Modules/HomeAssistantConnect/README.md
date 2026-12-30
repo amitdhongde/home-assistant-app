@@ -20,7 +20,7 @@ application. observedAt is populated only when the source supplies an actual
 observation/event timestamp. The module does not infer canonical device
 identity, capabilities, measurement quality or source authority.
 
-## Response models
+## Response data objects
 
 The DataObjects\\Responses namespace contains immutable response data objects, not Eloquent
 models. They preserve the original response arrays through toArray() and
@@ -28,13 +28,13 @@ JsonSerializable while exposing commonly used fields as typed properties.
 
 - Entity and Sensor data objects map Home Assistant's compact
   config/entity_registry/list_for_display response. Sensor is a specialised
-  Entity model and exposes the sensor display precision.
+  Entity data object and exposes the sensor display precision.
 - State data object maps a current entity state.
 - Event data object maps either a WebSocket event message or an event type/listener-count row.
 - HistoryState data object maps an item within the entity-grouped history response.
 - LogbookEntry data object maps a logbook row while retaining additional provider fields.
 
-HomeAssistantRestApiService returns arrays of these response models for list
+HomeAssistantRestApiService returns arrays of these response data objects for list
 operations and a single State for single-entity retrieval. History remains
 grouped by entity to preserve Home Assistant's response structure. Published
 state snapshots are converted back to their original arrays so the ingress
@@ -135,5 +135,5 @@ Non-success HTTP responses are translated as follows:
 - Calling the REST client while the REST transport is disabled also raises
   UnauthorizedException (status 401).
 
-HomeAssistantRestApiService maps response arrays into typed response models
+HomeAssistantRestApiService maps response arrays into typed response data objects
 and publishes current-state snapshots through HomeAssistantEventPublisher.
