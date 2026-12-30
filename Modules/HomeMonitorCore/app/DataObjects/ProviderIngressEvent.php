@@ -1,13 +1,13 @@
 <?php
 
-namespace Modules\HomeMonitorCore\Models;
+namespace Modules\HomeMonitorCore\DataObjects;
 
 use InvalidArgumentException;
 
 /**
  * Transport-aware source envelope received before canonical interpretation.
  */
-final class ProviderIngressEvent extends CoreModel
+final class ProviderIngressEvent extends AbstractDataObject
 {
     /**
      * @param array<string, mixed> $payload

@@ -1,14 +1,16 @@
 <?php
 
-namespace Modules\HomeMonitorCore\Models;
+namespace Modules\HomeMonitorCore\Domain\ValueObjects;
 
 use InvalidArgumentException;
+use Modules\HomeMonitorCore\DataObjects\AbstractDataObject;
+use Modules\HomeMonitorCore\Domain\ValueObjects\Measurement;
 use Modules\HomeMonitorCore\Enums\DeviceAvailability;
 
 /**
  * Current resolved state snapshot for one canonical device.
  */
-final class DeviceState extends CoreModel
+final class DeviceState extends AbstractDataObject
 {
     /**
      * @param list<Measurement> $measurements

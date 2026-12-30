@@ -1,14 +1,15 @@
 <?php
 
-namespace Modules\HomeMonitorCore\Models;
+namespace Modules\HomeMonitorCore\Domain\ValueObjects;
 
 use InvalidArgumentException;
+use Modules\HomeMonitorCore\DataObjects\AbstractDataObject;
 use Modules\HomeMonitorCore\Enums\MeasurementQuality;
 
 /**
  * One canonical observation of a device capability with source provenance.
  */
-final class Measurement extends CoreModel
+final class Measurement extends AbstractDataObject
 {
     /**
      * @param array<string, mixed> $attributes

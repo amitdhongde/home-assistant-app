@@ -1,13 +1,15 @@
 <?php
 
-namespace Modules\HomeMonitorCore\Models;
+namespace Modules\HomeMonitorCore\Domain\Models;
 
 use InvalidArgumentException;
+use Modules\HomeMonitorCore\Domain\ValueObjects\ProviderReference;
+use Modules\HomeMonitorCore\DataObjects\AbstractDataObject;
 
 /**
  * Provider-independent identity and declared capabilities for a device.
  */
-final class Device extends CoreModel
+final class Device extends AbstractDataObject
 {
     /**
      * @param list<string> $capabilities

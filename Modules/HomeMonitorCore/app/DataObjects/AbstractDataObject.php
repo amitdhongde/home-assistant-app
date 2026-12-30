@@ -1,13 +1,13 @@
 <?php
 
-namespace Modules\HomeMonitorCore\Models;
+namespace Modules\HomeMonitorCore\DataObjects;
 
 use JsonSerializable;
 
 /**
- * Base for immutable canonical DTOs. These are not Eloquent models.
+ * Base for immutable data objects. These are not Eloquent models.
  */
-abstract class CoreModel implements JsonSerializable
+abstract class AbstractDataObject implements JsonSerializable
 {
     /**
      * @return array<string, mixed>

@@ -1,13 +1,14 @@
 <?php
 
-namespace Modules\HomeMonitorCore\Models;
+namespace Modules\HomeMonitorCore\Domain\ValueObjects;
 
 use InvalidArgumentException;
+use Modules\HomeMonitorCore\DataObjects\AbstractDataObject;
 
 /**
  * Provider-independent description of one device capability.
  */
-final class Capability extends CoreModel
+final class Capability extends AbstractDataObject
 {
     /**
      * @param array<string, mixed> $googleCloudToCloud

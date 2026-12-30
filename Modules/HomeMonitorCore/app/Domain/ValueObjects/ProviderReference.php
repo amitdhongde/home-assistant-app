@@ -1,13 +1,14 @@
 <?php
 
-namespace Modules\HomeMonitorCore\Models;
+namespace Modules\HomeMonitorCore\Domain\ValueObjects;
 
 use InvalidArgumentException;
+use Modules\HomeMonitorCore\DataObjects\AbstractDataObject;
 
 /**
  * A source-specific external reference scoped to a provider installation.
  */
-final class ProviderReference extends CoreModel
+final class ProviderReference extends AbstractDataObject
 {
     public function __construct(
         public readonly string $providerId,
