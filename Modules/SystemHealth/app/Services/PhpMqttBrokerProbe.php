@@ -1,5 +1,4 @@
 <?php
-
 namespace Modules\SystemHealth\Services;
 
 use Illuminate\Support\Str;
@@ -7,41 +6,78 @@ use Modules\SystemHealth\Contracts\MqttBrokerProbe;
 use PhpMqtt\Client\ConnectionSettings;
 use PhpMqtt\Client\Mqtt3Client;
 use PhpMqtt\Client\Mqtt3ProtocolVersion;
+use RuntimeException;
+use Throwable;
 
 final class PhpMqttBrokerProbe implements MqttBrokerProbe
 {
-    /**
-     * @param array<string, mixed> $configuration
-     */
-    public function connect(array $configuration): void
+    /** @param array<string, mixed> $configuration */
+    public function roundTrip(array $configuration): void
     {
-        $clientIdPrefix = trim((string) ($configuration['client_id_prefix'] ?? 'home-health-'));
-        $clientId = ($clientIdPrefix !== '' ? $clientIdPrefix : 'home-health-').Str::uuid()->toString();
+        $host = trim((string) ($configuration['host'] ?? ''));
+        $port = (int) ($configuration['port'] ?? 1883);
+        $topic = trim((string) ($configuration['health_topic'] ?? ''));
+        $timeout = max(1, min(15, (int) ($configuration['connect_timeout_seconds'] ?? 5)));
+        $qos = max(0, min(2, (int) ($configuration['qos'] ?? 1)));
 
-        $client = new Mqtt3Client(
-            (string) $configuration['host'],
-            (int) ($configuration['port'] ?? 1883),
-            $clientId,
-            Mqtt3ProtocolVersion::MQTT_3_1_1,
-        );
+        if ($host === '' || $topic === '' || $port < 1 || $port > 65535) {
+            throw new RuntimeException('MQTT health-check connection details are incomplete.');
+        }
+
+        $prefix = trim((string) ($configuration['client_id_prefix'] ?? 'home-health-')) ?: 'home-health-';
+        $subscriber = null;
+        $publisher = null;
+        $nonce = Str::random(48);
+        $received = false;
 
         $settings = (new ConnectionSettings())
-            ->setConnectTimeout(max(1, (int) ($configuration['connect_timeout_seconds'] ?? 5)))
-            ->setKeepAliveInterval(10)
+            ->setConnectTimeout($timeout)
+            ->setKeepAliveInterval(max(5, $timeout))
             ->setUseTls((bool) ($configuration['use_tls'] ?? false));
 
-        if (isset($configuration['username']) && $configuration['username'] !== '') {
-            $settings = $settings->setUsername((string) $configuration['username']);
-        }
+        if (! empty($configuration['username'])) $settings->setUsername((string) $configuration['username']);
+        if (! empty($configuration['password'])) $settings->setPassword((string) $configuration['password']);
 
-        if (isset($configuration['password']) && $configuration['password'] !== '') {
-            $settings = $settings->setPassword((string) $configuration['password']);
-        }
+        try {
+            $subscriber = new Mqtt3Client($host, $port, $prefix.Str::uuid()->toString(), Mqtt3ProtocolVersion::MQTT_3_1_1);
+            $publisher = new Mqtt3Client($host, $port, $prefix.Str::uuid()->toString(), Mqtt3ProtocolVersion::MQTT_3_1_1);
+            $subscriber->connect($settings, true);
+            $publisher->connect($settings, true);
 
-        $client->connect($settings, true);
+            $subscriber->subscribe(
+                $topic,
+                function (string $receivedTopic, string $message) use (&$received, $topic, $nonce, $subscriber): void {
+                    if ($receivedTopic === $topic && hash_equals($nonce, $message)) {
+                        $received = true;
+                        $subscriber->interrupt();
+                    }
+                },
+                $qos,
+            );
 
-        if ($client->isConnected()) {
-            $client->disconnect();
+            // Flush the subscription before sending the test message.
+            $subscriber->loop(true, true);
+            $publisher->publish($topic, $nonce, $qos, false);
+            $publisher->loop(true, true);
+
+            $subscriber->registerLoopEventHandler(
+                function (Mqtt3Client $client, float $elapsedTime) use ($timeout): void {
+                    if ($elapsedTime >= $timeout) $client->interrupt();
+                },
+            );
+            $subscriber->loop(true);
+
+            if (! $received) throw new RuntimeException('The MQTT health-check message was not received.');
+        } catch (Throwable $exception) {
+            throw new RuntimeException('MQTT publish/subscribe health check failed.', previous: $exception);
+        } finally {
+            foreach ([$publisher, $subscriber] as $client) {
+                try {
+                    if ($client?->isConnected()) $client->disconnect();
+                } catch (Throwable) {
+                    // Cleanup must not hide a failed health probe.
+                }
+            }
         }
     }
 }

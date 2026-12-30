@@ -9,7 +9,7 @@ final class HealthCheckResult implements JsonSerializable
 {
     /**
      * @param array<string, array<string, mixed>> $checks
-     * @param array<string, int|float|null> $metrics
+     * @param array<string, mixed> $metrics
      */
     public function __construct(
         public readonly string $id,
@@ -23,9 +23,7 @@ final class HealthCheckResult implements JsonSerializable
     ) {
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function toArray(): array
     {
         return [
@@ -40,9 +38,7 @@ final class HealthCheckResult implements JsonSerializable
         ];
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
         return $this->toArray();

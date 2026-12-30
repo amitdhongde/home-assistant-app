@@ -1,5 +1,4 @@
 <?php
-
 namespace Modules\SystemHealth\Services\Checks;
 
 use Modules\SystemHealth\Contracts\MqttBrokerProbe;
@@ -14,44 +13,36 @@ final class MosquittoHealthCheck implements SystemHealthChecker
     public function __construct(
         private readonly MqttBrokerProbe $mqttBrokerProbe,
         private readonly DockerContainerInspector $containerInspector,
-    ) {
-    }
+    ) {}
 
-    public function id(): string
-    {
-        return 'mosquitto';
-    }
-
-    public function name(): string
-    {
-        return 'Mosquitto MQTT Broker';
-    }
+    public function id(): string { return 'mosquitto'; }
+    public function name(): string { return 'Mosquitto MQTT Broker'; }
 
     public function check(): HealthCheckResult
     {
-        $configuration = config('systemhealth.mosquitto', []);
+        $configuration = (array) config('systemhealth.mosquitto', []);
         $host = trim((string) ($configuration['host'] ?? ''));
+        $topic = trim((string) ($configuration['health_topic'] ?? ''));
         $startedAt = microtime(true);
 
-        if ($host === '') {
+        if ($host === '' || $topic === '') {
             $mqttCheck = [
                 'status' => HealthStatus::Unknown->value,
-                'message' => 'The MQTT broker host is not configured.',
+                'message' => 'The MQTT broker host and health topic are not configured.',
                 'response_time_ms' => null,
             ];
         } else {
             try {
-                $this->mqttBrokerProbe->connect($configuration);
-
+                $this->mqttBrokerProbe->roundTrip($configuration);
                 $mqttCheck = [
                     'status' => HealthStatus::Online->value,
-                    'message' => 'MQTT connection and authentication succeeded.',
+                    'message' => 'Authenticated MQTT publish/subscribe round trip succeeded.',
                     'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
                 ];
             } catch (Throwable) {
                 $mqttCheck = [
                     'status' => HealthStatus::Offline->value,
-                    'message' => 'An MQTT session could not be established.',
+                    'message' => 'MQTT authentication or publish/subscribe round trip failed.',
                     'response_time_ms' => (int) round((microtime(true) - $startedAt) * 1000),
                 ];
             }
@@ -60,24 +51,22 @@ final class MosquittoHealthCheck implements SystemHealthChecker
         $checks = ['mqtt' => $mqttCheck];
         $statuses = [HealthStatus::from($mqttCheck['status'])];
         $metrics = [];
-        $containerName = (string) config('systemhealth.containers.mosquitto', '');
-        $container = $this->containerInspector->inspect($containerName);
+        $container = $this->containerInspector->inspect((string) config('systemhealth.containers.mosquitto', ''));
 
         if ($container !== null) {
             $checks['container'] = $container['check'];
-            $statuses[] = HealthStatus::from($container['check']['status']);
+            $containerStatus = HealthStatus::from($container['check']['status']);
+            if ($containerStatus !== HealthStatus::Unknown) $statuses[] = $containerStatus;
             $metrics = $container['metrics'];
         }
 
         $status = HealthStatus::combine($statuses);
 
         return new HealthCheckResult(
-            id: $this->id(),
-            name: $this->name(),
-            status: $status,
+            id: $this->id(), name: $this->name(), status: $status,
             message: match ($status) {
-                HealthStatus::Online => 'Mosquitto accepted an MQTT connection.',
-                HealthStatus::Offline => 'Mosquitto or its container is offline.',
+                HealthStatus::Online => 'Mosquitto is accepting MQTT traffic.',
+                HealthStatus::Offline => 'Mosquitto or its configured container is offline.',
                 HealthStatus::Degraded => 'Mosquitto is reachable with a health warning.',
                 HealthStatus::Stale => 'Mosquitto health data is stale.',
                 HealthStatus::Unknown => 'Mosquitto health checks are not fully configured.',

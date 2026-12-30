@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class MosquittoHealthCheckTest extends TestCase
 {
-    public function test_mosquitto_is_online_when_the_probe_establishes_an_mqtt_session(): void
+    public function test_mosquitto_is_online_when_publish_subscribe_round_trip_succeeds(): void
     {
         config()->set('systemhealth.mosquitto', [
             'host' => 'mqtt.example.test',
@@ -16,13 +16,15 @@ class MosquittoHealthCheckTest extends TestCase
             'username' => 'health-check',
             'password' => 'secret',
             'client_id_prefix' => 'test-health-',
+            'health_topic' => 'home-monitoring/healthcheck',
+            'qos' => 1,
             'connect_timeout_seconds' => 2,
             'use_tls' => false,
         ]);
         config()->set('systemhealth.docker.api_url', '');
 
         $probe = $this->createMock(MqttBrokerProbe::class);
-        $probe->expects($this->once())->method('connect');
+        $probe->expects($this->once())->method('roundTrip');
         app()->instance(MqttBrokerProbe::class, $probe);
 
         $result = app(MosquittoHealthCheck::class)->check();
@@ -31,13 +33,13 @@ class MosquittoHealthCheckTest extends TestCase
         $this->assertSame('online', $result->checks['mqtt']['status']);
     }
 
-    public function test_mosquitto_is_unknown_when_the_broker_host_is_not_configured(): void
+    public function test_mosquitto_is_unknown_when_required_mqtt_settings_are_missing(): void
     {
         config()->set('systemhealth.mosquitto.host', '');
         config()->set('systemhealth.docker.api_url', '');
 
         $probe = $this->createMock(MqttBrokerProbe::class);
-        $probe->expects($this->never())->method('connect');
+        $probe->expects($this->never())->method('roundTrip');
         app()->instance(MqttBrokerProbe::class, $probe);
 
         $result = app(MosquittoHealthCheck::class)->check();

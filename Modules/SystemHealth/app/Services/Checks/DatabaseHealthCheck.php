@@ -1,5 +1,4 @@
 <?php
-
 namespace Modules\SystemHealth\Services\Checks;
 
 use Illuminate\Support\Facades\DB;
@@ -7,33 +6,24 @@ use Modules\SystemHealth\Contracts\SystemHealthChecker;
 use Modules\SystemHealth\DataObjects\HealthCheckResult;
 use Modules\SystemHealth\Enums\HealthStatus;
 use Modules\SystemHealth\Services\DockerContainerInspector;
+use Modules\SystemHealth\Services\NodeExporterMetricsCollector;
 use Throwable;
 
 final class DatabaseHealthCheck implements SystemHealthChecker
 {
     public function __construct(
         private readonly DockerContainerInspector $containerInspector,
-    ) {
-    }
-
-    public function id(): string
-    {
-        return 'database';
-    }
-
-    public function name(): string
-    {
-        return 'Database';
-    }
+        private readonly NodeExporterMetricsCollector $nodeExporterMetrics,
+    ) {}
+    public function id(): string { return 'database'; }
+    public function name(): string { return 'Database'; }
 
     public function check(): HealthCheckResult
     {
-        $connectionName = config('systemhealth.database.connection') ?: config('database.default');
+        $connection = config('systemhealth.database.connection') ?: config('database.default');
         $startedAt = microtime(true);
-
         try {
-            DB::connection($connectionName)->selectOne('SELECT 1');
-
+            DB::connection($connection)->selectOne('SELECT 1');
             $databaseCheck = [
                 'status' => HealthStatus::Online->value,
                 'message' => 'The database accepted a connection and query.',
@@ -51,23 +41,29 @@ final class DatabaseHealthCheck implements SystemHealthChecker
         $statuses = [HealthStatus::from($databaseCheck['status'])];
         $metrics = [];
         $containerName = trim((string) config('systemhealth.containers.database', ''));
+        $nodeExporterUrl = trim((string) config('systemhealth.database.node_exporter_url', ''));
 
         if ($containerName !== '') {
             $container = $this->containerInspector->inspect($containerName);
-
             if ($container !== null) {
                 $checks['container'] = $container['check'];
-                $statuses[] = HealthStatus::from($container['check']['status']);
+                $containerStatus = HealthStatus::from($container['check']['status']);
+                if ($containerStatus !== HealthStatus::Unknown) $statuses[] = $containerStatus;
                 $metrics = $container['metrics'];
+            }
+        } elseif ($nodeExporterUrl !== '') {
+            try {
+                $metrics = $this->nodeExporterMetrics->collect($nodeExporterUrl, 'database:'.$nodeExporterUrl);
+                $checks['host_metrics'] = ['status' => HealthStatus::Online->value];
+            } catch (Throwable) {
+                $checks['host_metrics'] = ['status' => HealthStatus::Degraded->value];
+                if ($statuses[0] === HealthStatus::Online) $statuses[] = HealthStatus::Degraded;
             }
         }
 
         $status = HealthStatus::combine($statuses);
-
         return new HealthCheckResult(
-            id: $this->id(),
-            name: $this->name(),
-            status: $status,
+            id: $this->id(), name: $this->name(), status: $status,
             message: match ($status) {
                 HealthStatus::Online => 'The database is responding.',
                 HealthStatus::Offline => 'The database or its configured container is offline.',

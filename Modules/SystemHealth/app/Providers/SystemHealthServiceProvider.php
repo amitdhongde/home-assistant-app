@@ -1,5 +1,4 @@
 <?php
-
 namespace Modules\SystemHealth\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
@@ -11,34 +10,27 @@ use Nwidart\Modules\Support\ModuleServiceProvider;
 final class SystemHealthServiceProvider extends ModuleServiceProvider
 {
     protected string $name = 'SystemHealth';
-
     protected string $nameLower = 'systemhealth';
 
-    /**
-     * @var array<int, class-string>
-     */
-    protected array $providers = [
-        SystemHealthRouteServiceProvider::class,
-    ];
+    /** @var array<int, class-string> */
+    protected array $providers = [SystemHealthRouteServiceProvider::class];
 
-    /**
-     * @var array<int, class-string>
-     */
-    protected array $commands = [
-        RunSystemHealthChecksCommand::class,
-    ];
+    /** @var array<int, class-string> */
+    protected array $commands = [RunSystemHealthChecksCommand::class];
 
     public function register(): void
     {
         parent::register();
-
         $this->app->singleton(MqttBrokerProbe::class, PhpMqttBrokerProbe::class);
     }
 
     protected function configureSchedules(Schedule $schedule): void
     {
-        $schedule->command('system-health:check')
-            ->everyMinute()
-            ->withoutOverlapping(5);
+        $event = $schedule->command('system-health:check')->withoutOverlapping(5);
+        if ((int) config('systemhealth.check_interval_seconds', 60) <= 30) {
+            $event->everyThirtySeconds();
+        } else {
+            $event->everyMinute();
+        }
     }
 }
