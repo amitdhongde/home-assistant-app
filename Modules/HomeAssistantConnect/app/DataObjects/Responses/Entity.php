@@ -10,7 +10,7 @@ use InvalidArgumentException;
  * Home Assistant uses compact keys in this response. The model exposes named
  * PHP properties while retaining the original compact response in toArray().
  */
-class Entity extends HomeAssistantResponseModel
+class Entity extends HomeAssistantResponseDataObject
 {
     /**
      * @param list<string> $labelIds

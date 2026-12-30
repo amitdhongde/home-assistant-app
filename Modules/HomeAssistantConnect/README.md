@@ -22,17 +22,17 @@ identity, capabilities, measurement quality or source authority.
 
 ## Response models
 
-The Models namespace contains immutable DTO-style response models, not Eloquent
+The DataObjects\\Responses namespace contains immutable response data objects, not Eloquent
 models. They preserve the original response arrays through toArray() and
 JsonSerializable while exposing commonly used fields as typed properties.
 
-- Entity and Sensor map Home Assistant's compact
+- Entity and Sensor data objects map Home Assistant's compact
   config/entity_registry/list_for_display response. Sensor is a specialised
   Entity model and exposes the sensor display precision.
-- State maps a current entity state.
-- Event maps either a WebSocket event message or an event type/listener-count row.
-- HistoryState maps an item within the entity-grouped history response.
-- LogbookEntry maps a logbook row while retaining additional provider fields.
+- State data object maps a current entity state.
+- Event data object maps either a WebSocket event message or an event type/listener-count row.
+- HistoryState data object maps an item within the entity-grouped history response.
+- LogbookEntry data object maps a logbook row while retaining additional provider fields.
 
 HomeAssistantRestApiService returns arrays of these response models for list
 operations and a single State for single-entity retrieval. History remains

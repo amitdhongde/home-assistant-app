@@ -9,7 +9,7 @@ use InvalidArgumentException;
  *
  * fromArray accepts both WebSocket event messages and GET /api/events rows.
  */
-final class Event extends HomeAssistantResponseModel
+final class Event extends HomeAssistantResponseDataObject
 {
     /**
      * @param array<string, mixed> $data
