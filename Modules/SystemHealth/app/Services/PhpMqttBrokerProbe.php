@@ -34,12 +34,17 @@ final class PhpMqttBrokerProbe implements MqttBrokerProbe
             ->setKeepAliveInterval(max(5, $timeout))
             ->setUseTls((bool) ($configuration['use_tls'] ?? false));
 
-        if (! empty($configuration['username'])) {
-            $settings->setUsername((string) $configuration['username']);
+        // ConnectionSettings is immutable: each setter returns a new instance.
+        // Reassign it or the credentials will not be included in the CONNECT packet.
+        $username = (string) ($configuration['username'] ?? '');
+        $password = (string) ($configuration['password'] ?? '');
+
+        if ($username !== '') {
+            $settings = $settings->setUsername($username);
         }
 
-        if (! empty($configuration['password'])) {
-            $settings->setPassword((string) $configuration['password']);
+        if ($password !== '') {
+            $settings = $settings->setPassword($password);
         }
 
         try {
