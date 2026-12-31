@@ -171,17 +171,21 @@ if (panel) {
         raspberryPiRow.addEventListener('focus', updateExpandedState);
         raspberryPiRow.addEventListener('blur', updateExpandedState);
 
+        const togglePopover = () => {
+            const isOpen = raspberryPiRow.classList.toggle('is-metrics-open');
+            if (!isOpen) raspberryPiRow.blur();
+            updateExpandedState();
+        };
+
         raspberryPiRow.addEventListener('click', (event) => {
             if (event.target.closest('[data-health-popover]')) return;
-            raspberryPiRow.classList.toggle('is-metrics-open');
-            updateExpandedState();
+            togglePopover();
         });
 
         raspberryPiRow.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                raspberryPiRow.classList.toggle('is-metrics-open');
-                updateExpandedState();
+                togglePopover();
             } else if (event.key === 'Escape') {
                 raspberryPiRow.classList.remove('is-metrics-open');
                 raspberryPiRow.blur();
@@ -192,6 +196,7 @@ if (panel) {
         document.addEventListener('pointerdown', (event) => {
             if (!raspberryPiRow.contains(event.target)) {
                 raspberryPiRow.classList.remove('is-metrics-open');
+                raspberryPiRow.blur();
                 updateExpandedState();
             }
         });
