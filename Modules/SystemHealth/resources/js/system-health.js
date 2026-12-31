@@ -60,9 +60,11 @@ if (panel) {
             ['CPU', formatPercentage(metrics.cpu_percent)],
             ['Memory', formatPercentage(metrics.memory_percent)],
             ['Disk', formatPercentage(metrics.disk_percent)],
-            ['Temp', typeof metrics.temperature_celsius === 'number'
-                ? metrics.temperature_celsius.toFixed(1) + ' °C'
-                : null],
+            ['Temp', typeof metrics.cpu_temp_celsius === 'number'
+                ? metrics.cpu_temp_celsius.toFixed(1) + ' °C'
+                : (typeof metrics.temperature_celsius === 'number'
+                    ? metrics.temperature_celsius.toFixed(1) + ' °C'
+                    : null)],
         ].filter(([, value]) => value !== null);
 
         if (values.length === 0 && typeof metrics.memory_used_bytes === 'number') {
@@ -77,12 +79,49 @@ if (panel) {
         element.textContent = details.join(' · ');
     };
 
+    const renderRaspberryPiPopover = (target, row) => {
+        if (target.id !== 'raspberry-pi') return;
+
+        const metrics = target.metrics || {};
+        const temperature = typeof metrics.cpu_temp_celsius === 'number'
+            && Number.isFinite(metrics.cpu_temp_celsius)
+            ? metrics.cpu_temp_celsius.toFixed(1) + ' °C'
+            : null;
+
+        const values = {
+            cpu_percent: formatPercentage(metrics.cpu_percent),
+            memory_percent: formatPercentage(metrics.memory_percent),
+            cpu_temp_celsius: temperature,
+            disk_percent: formatPercentage(metrics.disk_percent),
+        };
+
+        Object.entries(values).forEach(([key, value]) => {
+            const valueElement = row.querySelector('[data-health-metric="' + key + '"]');
+            if (valueElement) valueElement.textContent = value ?? '—';
+
+            const meter = row.querySelector('[data-health-metric-meter="' + key + '"]');
+            const bar = row.querySelector('[data-health-metric-bar="' + key + '"]');
+            if (meter && bar) {
+                const percentage = metrics[key];
+                const available = typeof percentage === 'number' && Number.isFinite(percentage);
+                meter.hidden = !available;
+                bar.style.width = available
+                    ? Math.max(0, Math.min(100, percentage)) + '%'
+                    : '0%';
+            }
+        });
+
+        const updated = row.querySelector('[data-health-popover-updated]');
+        if (updated) updated.textContent = formatTime(target.checked_at);
+    };
+
     const renderTarget = (target) => {
         const row = targets.get(target.id);
         if (!row) return;
 
         renderStatus(row.querySelector('[data-health-status]'), target.status);
         renderMetrics(target, row.querySelector('[data-health-metrics]'));
+        renderRaspberryPiPopover(target, row);
         row.dataset.status = target.status;
         row.title = target.message ?? '';
     };
@@ -105,8 +144,58 @@ if (panel) {
             renderStatus(row.querySelector('[data-health-status]'), 'unknown');
             const metrics = row.querySelector('[data-health-metrics]');
             if (metrics) metrics.textContent = message;
+
+            if (row.dataset.healthTarget === 'raspberry-pi') {
+                row.querySelectorAll('[data-health-metric]').forEach((value) => {
+                    value.textContent = '—';
+                });
+                row.querySelectorAll('[data-health-metric-meter]').forEach((meter) => {
+                    meter.hidden = true;
+                });
+                const updated = row.querySelector('[data-health-popover-updated]');
+                if (updated) updated.textContent = 'Metrics unavailable';
+            }
         });
     };
+
+    const raspberryPiRow = targets.get('raspberry-pi');
+    if (raspberryPiRow) {
+        const updateExpandedState = () => {
+            const expanded = raspberryPiRow.classList.contains('is-metrics-open')
+                || raspberryPiRow.matches(':hover, :focus');
+            raspberryPiRow.setAttribute('aria-expanded', String(expanded));
+        };
+
+        raspberryPiRow.addEventListener('mouseenter', updateExpandedState);
+        raspberryPiRow.addEventListener('mouseleave', updateExpandedState);
+        raspberryPiRow.addEventListener('focus', updateExpandedState);
+        raspberryPiRow.addEventListener('blur', updateExpandedState);
+
+        raspberryPiRow.addEventListener('click', (event) => {
+            if (event.target.closest('[data-health-popover]')) return;
+            raspberryPiRow.classList.toggle('is-metrics-open');
+            updateExpandedState();
+        });
+
+        raspberryPiRow.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                raspberryPiRow.classList.toggle('is-metrics-open');
+                updateExpandedState();
+            } else if (event.key === 'Escape') {
+                raspberryPiRow.classList.remove('is-metrics-open');
+                raspberryPiRow.blur();
+                updateExpandedState();
+            }
+        });
+
+        document.addEventListener('pointerdown', (event) => {
+            if (!raspberryPiRow.contains(event.target)) {
+                raspberryPiRow.classList.remove('is-metrics-open');
+                updateExpandedState();
+            }
+        });
+    }
 
     let requestInProgress = false;
 

@@ -3,7 +3,7 @@
 return [
     'cache_store' => env('SYSTEM_HEALTH_CACHE_STORE', 'file'),
     'stale_after_seconds' => max(30, (int) env('SYSTEM_HEALTH_STALE_AFTER_SECONDS', 120)),
-    'check_interval_seconds' => max(30, min(60, (int) env('SYSTEM_HEALTH_CHECK_INTERVAL_SECONDS', 60))),
+    'check_interval_seconds' => max(30, min(60, (int) env('SYSTEM_HEALTH_CHECK_INTERVAL_SECONDS', 30))),
     'history_disk' => env('SYSTEM_HEALTH_HISTORY_DISK', 'local'),
     'history_retention_days' => max(1, (int) env('SYSTEM_HEALTH_HISTORY_RETENTION_DAYS', 30)),
     'timeouts' => [

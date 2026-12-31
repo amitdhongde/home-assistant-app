@@ -307,7 +307,7 @@
                 aria-labelledby="system-heading"
                 data-system-health
                 data-endpoint="{{ route('api.system.health.index') }}"
-                data-refresh-interval="30000"
+                data-refresh-interval="{{ (int) config('systemhealth.check_interval_seconds', 30) * 1000 }}"
             >
                 <div class="panel-heading">
                     <div class="panel-title">
@@ -336,11 +336,59 @@
                         <span class="state-pill state-pill--muted" data-health-status>Loading</span>
                         <small class="status-row__details" data-health-metrics>Waiting for health data</small>
                     </div>
-                    <div class="status-row" data-health-target="raspberry-pi">
+                    <div
+                        class="status-row status-row--raspberry-pi"
+                        data-health-target="raspberry-pi"
+                        role="button"
+                        tabindex="0"
+                        aria-label="Raspberry Pi 5 status. Hover, focus or select to view resource metrics."
+                        aria-controls="raspberry-pi-metrics-popover"
+                        aria-expanded="false"
+                    >
                         <span class="status-row__icon status-row__icon--pi" aria-hidden="true">π</span>
                         <span class="status-row__name">Raspberry Pi 5</span>
                         <span class="state-pill state-pill--muted" data-health-status>Loading</span>
                         <small class="status-row__details" data-health-metrics>Waiting for health data</small>
+
+                        <div class="pi-metrics-popover" id="raspberry-pi-metrics-popover" data-health-popover aria-label="Raspberry Pi 5 resource usage">
+                            <div class="pi-metrics-popover__heading">
+                                <div>
+                                    <strong>Raspberry Pi 5</strong>
+                                    <small>Resource usage</small>
+                                </div>
+                                <small data-health-popover-updated>Waiting for health data</small>
+                            </div>
+
+                            <div class="pi-metrics-grid">
+                                <article class="pi-metric-tile">
+                                    <div class="pi-metric-tile__label"><span aria-hidden="true">▥</span> CPU</div>
+                                    <strong class="pi-metric-tile__value" data-health-metric="cpu_percent">—</strong>
+                                    <small>Processor utilisation</small>
+                                </article>
+
+                                <article class="pi-metric-tile">
+                                    <div class="pi-metric-tile__label"><span aria-hidden="true">▤</span> Memory</div>
+                                    <strong class="pi-metric-tile__value" data-health-metric="memory_percent">—</strong>
+                                    <div class="pi-metric-meter" data-health-metric-meter="memory_percent" hidden>
+                                        <span data-health-metric-bar="memory_percent"></span>
+                                    </div>
+                                </article>
+
+                                <article class="pi-metric-tile">
+                                    <div class="pi-metric-tile__label"><span aria-hidden="true">♨</span> CPU temperature</div>
+                                    <strong class="pi-metric-tile__value" data-health-metric="cpu_temp_celsius">—</strong>
+                                    <small>Processor temperature</small>
+                                </article>
+
+                                <article class="pi-metric-tile">
+                                    <div class="pi-metric-tile__label"><span aria-hidden="true">▱</span> Disk</div>
+                                    <strong class="pi-metric-tile__value" data-health-metric="disk_percent">—</strong>
+                                    <div class="pi-metric-meter" data-health-metric-meter="disk_percent" hidden>
+                                        <span data-health-metric-bar="disk_percent"></span>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
                     </div>
                     <div class="status-row" data-health-target="database">
                         <span class="status-row__icon status-row__icon--pi" aria-hidden="true">▤</span>

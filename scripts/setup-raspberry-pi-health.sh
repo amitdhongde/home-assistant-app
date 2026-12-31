@@ -143,7 +143,7 @@ client_mode() {
     printf '  %q %q %q <pi-admin-user>@%s:/tmp/\n' "$pub" "$SCRIPT_DIR/$(basename "$0")" "$DEFAULT_METRICS_SCRIPT" "$HOST"
     printf '\nThen run on the Pi:\n'
     printf 'sudo bash /tmp/%s pi --public-key-file /tmp/%s --metrics-script /tmp/%s\n' \
-        "$(basename "$0") "$(basename "$pub")" "$(basename "$DEFAULT_METRICS_SCRIPT")"
+        "$(basename "$0")" "$(basename "$pub")" "$(basename "$DEFAULT_METRICS_SCRIPT")"
 
     printf '\nAdd these values to Laravel .env:\n'
     printf 'SYSTEM_HEALTH_RASPBERRY_PI_HOST=%s\n' "$HOST"
