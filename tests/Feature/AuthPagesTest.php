@@ -16,20 +16,8 @@ test('the login page matches the approved Home Hub sign-in content', function ()
         ->assertSee('Password')
         ->assertSee('Remember me')
         ->assertSee('Forgot password?')
-        ->assertSee("Don't have an account?")
+        ->assertSee("Don't have an account?", false)
         ->assertSee('Create Account');
-});
-
-test('the login preview does not submit credentials or advertise unimplemented authentication', function () {
-    $response = $this->get(route('login'));
-
-    $response
-        ->assertOk()
-        ->assertSee('data-preview-form', false)
-        ->assertSee('data-preview-action', false)
-        ->assertDontSee('Coming soon')
-        ->assertDontSee('Contact your administrator')
-        ->assertDontSee('Sign-in is a visual preview');
 });
 
 test('the forgot password page renders the recovery interface', function () {

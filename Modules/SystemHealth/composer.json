@@ -1,0 +1,19 @@
+{
+    "name": "home-monitoring/system-health",
+    "description": "Infrastructure health monitoring for Home Monitoring.",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Modules\\SystemHealth\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\SystemHealth\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "php": "^8.3",
+        "php-mqtt/client": "^2.3"
+    }
+}

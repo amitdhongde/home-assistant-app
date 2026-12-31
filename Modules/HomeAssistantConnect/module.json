@@ -1,0 +1,11 @@
+{
+    "name": "HomeAssistantConnect",
+    "alias": "homeassistantconnect",
+    "description": "Connects to Home Assistant over REST, WebSocket, MQTT and AWS SQS and publishes provider-ingress events.",
+    "keywords": ["home-assistant", "integration", "events"],
+    "priority": 0,
+    "providers": [
+        "Modules\\HomeAssistantConnect\\Providers\\HomeAssistantConnectServiceProvider"
+    ],
+    "files": []
+}

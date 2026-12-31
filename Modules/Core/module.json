@@ -1,0 +1,11 @@
+{
+    "name": "Core",
+    "alias": "core",
+    "description": "Provider-independent canonical monitoring models and provider-ingress processing.",
+    "keywords": ["home-monitoring", "canonical-model", "provider-ingress"],
+    "priority": 0,
+    "providers": [
+        "Modules\\Core\\Providers\\CoreServiceProvider"
+    ],
+    "files": []
+}

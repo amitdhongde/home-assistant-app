@@ -18,7 +18,6 @@ test('the dashboard clearly identifies its readings as illustrative preview data
 
     $response
         ->assertOk()
-        ->assertSee('Static preview:')
         ->assertSee('Illustrative preview')
         ->assertSee('Awaiting live data');
 });

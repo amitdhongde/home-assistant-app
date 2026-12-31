@@ -18,3 +18,4 @@ Route::post('/reset-password', function () {
     // Handle reset password action
     return view('auth.login');
 })->name('auth.password.reset.action');
+Route::view('/dashboard', 'dashboard')->name('dashboard');

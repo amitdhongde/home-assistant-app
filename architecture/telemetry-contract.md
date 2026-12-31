@@ -1,23 +1,23 @@
 # Telemetry Message Contract
 
 Status: Draft for implementation  
-Related specification: [Home Integration Specification](../integration-spec/README.md), release 0.1.1. Canonical JSON Schema identifiers remain at 0.1.0.
+Related specification: [Home Integration Specification](../integration-spec/README.md), release 0.1.2. Canonical JSON Schema identifiers remain at 0.1.0.
 
-This document defines the first broker-facing message profile for Home Monitoring App. It builds on the existing canonical provider-event and measurement schemas; it does not create a second canonical device model.
+This document defines the MQTT wire profile. MQTT is one supported Home Assistant ingress transport and may also be used by providers connected through MQTTConnect. It is not the only Home Assistant ingress option.
 
 ## Contract layers
 
 There are three distinct representations:
 
-1. **MQTT wire envelope:** A versioned transport message published to Mosquitto.
-2. **Provider event:** The validated, source-aware event produced by the ingestion adapter. It corresponds to the existing provider-event schema.
-3. **Canonical measurement/state:** The provider adapter maps the event to the existing measurement, device and device-state schemas.
+1. **Transport payload:** The message received from REST, WebSocket, MQTT or SQS.
+2. **Provider-ingress event:** The transport-aware envelope published by the provider connector. It follows provider-ingress-event.schema.json.
+3. **Canonical provider event/measurement/state:** The canonical records produced by Core after interpreting the provider-ingress payload.
 
 Transport delivery metadata MUST NOT become canonical device identity.
 
 ## Initial MQTT wire envelope
 
-The initial event envelope is JSON:
+The initial MQTT event envelope is JSON:
 
 ~~~json
 {
@@ -41,7 +41,7 @@ The initial event envelope is JSON:
 }
 ~~~
 
-The values are illustrative. The example uses the existing capability identifier **water.level_percentage** and canonical unit **%**.
+The values are illustrative. The example uses capability identifier water.level_percentage and canonical unit percent.
 
 ### Field semantics
 
@@ -56,11 +56,9 @@ The values are illustrative. The example uses the existing capability identifier
 | eventType | Required | Event name from the canonical provider-event contract |
 | observedAt | Nullable | Actual source observation time, if known; MUST NOT be fabricated |
 | sequence | Nullable | Source sequence/counter when available |
-| payload | Required | Event-specific data; validated by the provider adapter |
+| payload | Required | Event-specific data; interpreted by Core |
 
-The consumer assigns receivedAt when it receives the message. It MUST NOT trust a publisher-supplied receipt time as the consumer's actual receipt time. The provider adapter then creates the canonical provider event and measurement using that receipt timestamp.
-
-The production MQTT profile MUST set a non-empty messageId even though the current generic provider-event schema allows a nullable eventId. The adapter maps messageId to the canonical event/deduplication identifier.
+The consumer assigns receivedAt when it receives the message. It MUST NOT trust a publisher-supplied receipt time as the consumer's actual receipt time. The connector wraps the received transport payload in a provider-ingress event; Core performs canonical mapping and validation.
 
 ## Event types
 
@@ -103,23 +101,27 @@ This topic structure is a draft and must be validated against broker ACL design 
 
 ## Schema and validation
 
-The ingestion adapter MUST:
-- Reject malformed JSON, unsupported envelope versions, unknown event types and invalid provider identities.
-- Enforce payload size limits and rate limits appropriate to each provider.
-- Validate capability identifiers, types, units, quality and numeric ranges against the canonical schemas and registry.
-- Preserve observation, publish and consumer receipt timestamps separately.
+The provider connector MUST:
+- Preserve transport payload and identifiers without inventing source semantics.
+- Assign the application receipt timestamp.
+- Apply configured payload size and transport-level safety limits.
+- Avoid logging credentials or unbounded message bodies.
+
+Core MUST:
+- Validate canonical event and measurement data against the canonical schemas and capability registry.
+- Preserve observation, publish and application receipt timestamps separately.
 - Quarantine or safely reject invalid messages without logging secrets or unbounded payload content.
 - Record correlation IDs and provider/message identifiers for diagnostics.
 
 ## Compatibility
 
-The wire envelope begins at version 1.0. Additive optional fields may be introduced compatibly. Removing fields, changing field meanings or changing required semantics requires a new major envelope version. Schema changes must be accompanied by examples and conformance tests.
+The MQTT wire envelope begins at version 1.0. Additive optional fields may be introduced compatibly. Removing fields, changing field meanings or changing required semantics requires a new major envelope version. Schema changes must be accompanied by examples and conformance tests.
 
-The envelope version is separate from the canonical specification's current 0.1.0 version. An adapter performs the mapping between them; they must not be treated as interchangeable version numbers.
+The envelope version is separate from the canonical specification version. An adapter performs the mapping between them; they must not be treated as interchangeable version numbers.
 
 ## Open implementation questions
 
-- Select and pin the MQTT client/library for the Laravel consumer.
+- Select and pin the MQTT client/library for the Home Assistant and generic MQTT consumers.
 - Decide whether Home Assistant publishes through native MQTT publish actions/automations or a dedicated exporter integration.
 - Finalize MQTT protocol version, persistent-session settings, expiry and broker persistence limits.
 - Decide how device/registry snapshots are published and reconciled after reconnect.

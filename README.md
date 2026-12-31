@@ -1,6 +1,6 @@
 # Home Monitoring App
 
-A self-hosted, read-only monitoring application built with **Laravel 13**. It presents devices, measurements, availability and history from independent home-automation and telemetry sources.
+A self-hosted, read-only home monitoring application built with **Laravel 13**. It presents devices, measurements, availability and history from independent home-automation and telemetry sources.
 
 Home Assistant is the first supported telemetry source, not a required application dependency. Device configuration and automation remain with Home Assistant or the relevant source platform.
 

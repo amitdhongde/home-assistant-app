@@ -1,3 +1,5 @@
 {
-    "Monitoring": true
+    "HomeAssistantConnect": true,
+    "Core": true,
+    "SystemHealth": true
 }
